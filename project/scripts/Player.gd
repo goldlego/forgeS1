@@ -2,7 +2,7 @@ extends CharacterBody2D
 
 # --- Node References ---
 # @onready var anim_player = $AnimationPlayer
-@onready var sprite = $Sprite2D
+# @onready var sprite = $Sprite2D
 
 # --- Core Stats ---
 @export var base_speed: float = 200.0
