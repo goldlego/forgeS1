@@ -16,7 +16,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-eventBus="*uid://k1g68i7ycnvr"
+EventBus="*uid://k1g68i7ycnvr"
 
 [global_group]
 
