@@ -1,9 +1,7 @@
 extends CharacterBody2D
 class_name Boss
 
-# ==========================================
 # THE STATE MACHINE
-# ==========================================
 enum State { ORBIT, CHARGE, CINEMATIC }
 var current_state: State = State.ORBIT
 
@@ -44,9 +42,7 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
-# ==========================================
 # PHASE 1: ORBIT & SHOOT
-# ==========================================
 func handle_orbit_state(delta: float) -> void:
 	# 1. Calculate orbiting movement using trigonometry
 	orbit_angle += (orbit_speed * 0.01) * delta
@@ -65,22 +61,16 @@ func shoot_crystal() -> void:
 	print("Boss fires a crystal projectile!")
 	# TODO: Instantiate your Crystal Projectile scene here, point it at the player
 
-# ==========================================
 # PHASE 2: MELEE CHARGE
-# ==========================================
 func handle_charge_state(_delta: float) -> void:
 	# Simple, aggressive homing missile logic
 	velocity = global_position.direction_to(player.global_position) * charge_speed
 
-# ==========================================
 # PHASE 3: QTE FINISHER SETUP
-# ==========================================
 func handle_cinematic_state(_delta: float) -> void:
 	velocity = Vector2.ZERO # Stop dead in its tracks
 
-# ==========================================
 # DAMAGE & TRANSITIONS (Plugged into Hurtbox)
-# ==========================================
 func _on_hurtbox_took_damage(amount: int) -> void:
 	current_health -= amount
 	EventBus.boss_took_damage.emit(current_health) # Updates the UI Bar!
