@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://6o8cuybat01f"]
+
+[ext_resource type="Script" uid="uid://b1g1fmk6suahi" path="res://scripts/player.gd" id="1_3vyb7"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_okyva"]
+size = Vector2(55, 100)
+
+[node name="Player" type="CharacterBody2D" unique_id=488144218]
+script = ExtResource("1_3vyb7")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1624823432]
+shape = SubResource("RectangleShape2D_okyva")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=194451566]
