@@ -1,13 +1,13 @@
 extends CharacterBody2D
+class_name Player
 
 # --- Node References ---
-# @onready var anim_player = $AnimationPlayer
-# @onready var sprite = $Sprite2D
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var hit_box: Hitbox = $HitBox
 
 # --- Core Stats ---
 @export var base_speed: float = 200.0
 @export var dash_speed_multiplier: float = 3.5
-@export var dash_duration: float = 0.2
 
 # --- Systems ---
 var max_mana: int = 8
@@ -25,6 +25,12 @@ var is_blocking: bool = false
 var is_parrying: bool = false
 var speed_mode_active: bool = false
 
+# --- Animation & Combo Tracking ---
+var current_direction: String = "_d" # Default facing down
+var facing_vector: Vector2 = Vector2.DOWN # Tracks exact facing direction mathematically
+var combo_step: int = 0
+var wants_to_combo: bool = false
+
 # Timers
 var dash_timer: float = 0.0
 var parry_window: float = 0.0
@@ -34,25 +40,42 @@ var base_dodge_invincibility: float = 0.2
 func _physics_process(delta: float) -> void:
 	handle_auto_heal(delta)
 	
-	# Lock movement if dashing or doing a hard attack commitment
+	# Lock movement if dashing
 	if is_dashing:
 		dash_timer -= delta
 		if dash_timer <= 0.0:
 			end_dash()
-		move_and_slide()
+		else:
+			# STRICLY SET the velocity every frame so wall collisions don't permanently slow down the dodge
+			velocity = facing_vector.normalized() * (base_speed * dash_speed_multiplier)
+			move_and_slide()
+			update_animations()
 		return
 		
 	if is_attacking:
-		# Optionally apply friction here if you want them to stop while attacking
-		velocity = velocity.move_toward(Vector2.ZERO, 800 * delta)
+		# --- DODGE CANCEL LOGIC ---
+		var lb_held = Input.is_action_pressed("modifier_lb")
+		if Input.is_action_just_pressed("dash") and not lb_held:
+			start_dash()
+			return # Exit attack logic immediately
+			
+		# Apply heavy friction to stop the player from sliding while attacking
+		velocity = velocity.move_toward(Vector2.ZERO, 1500 * delta)
 		move_and_slide()
+		handle_melee_combo()
+		update_animations()
+		
+		# Allow input buffering for combos even while attacking
+		if Input.is_action_just_pressed("attack_sword"):
+			wants_to_combo = true
 		return
 
 	handle_movement()
 	handle_actions()
+	update_animations()
 	move_and_slide()
 
-# --- Movement ---
+# --- Movement & Direction ---
 func handle_movement() -> void:
 	var input_dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var current_speed = base_speed
@@ -64,6 +87,43 @@ func handle_movement() -> void:
 		current_speed *= 0.3 # Walk slower while blocking
 		
 	velocity = input_dir * current_speed
+	
+	# Update facing direction if we are moving
+	if input_dir != Vector2.ZERO:
+		facing_vector = input_dir # Remember exact vector
+		current_direction = get_direction_suffix(input_dir)
+		# This automatically rotates the weapon's hitbox to match the movement vector
+		hit_box.rotation = input_dir.angle() - PI/2
+
+func get_direction_suffix(dir: Vector2) -> String:
+	# Converts a Vector2 direction into an angle, then maps it to the 8-way strings
+	var angle = rad_to_deg(dir.angle())
+	
+	if angle >= -22.5 and angle < 22.5: return "_r"
+	if angle >= 22.5 and angle < 67.5: return "_dr"
+	if angle >= 67.5 and angle < 112.5: return "_d"
+	if angle >= 112.5 and angle < 157.5: return "_dl"
+	if angle >= 157.5 or angle < -157.5: return "_l"
+	if angle >= -157.5 and angle < -112.5: return "_ul"
+	if angle >= -112.5 and angle < -67.5: return "_u"
+	if angle >= -67.5 and angle < -22.5: return "_ur"
+	
+	return current_direction
+
+# --- Animation Controller ---
+func update_animations() -> void:
+	if is_dashing:
+		sprite.play("roll" + current_direction)
+	elif is_attacking:
+		if combo_step > 0:
+			sprite.play("melee" + current_direction)
+		else:
+			sprite.play("spell" + current_direction)
+	else:
+		if velocity.length() > 0:
+			sprite.play("run" + current_direction)
+		else:
+			sprite.play("idle" + current_direction)
 
 # --- Action Handler ---
 func handle_actions() -> void:
@@ -78,7 +138,6 @@ func handle_actions() -> void:
 		is_blocking = false
 		is_parrying = false
 
-	# Timed Parry Window expiration
 	if is_parrying:
 		parry_window -= get_physics_process_delta_time()
 		if parry_window <= 0:
@@ -111,18 +170,45 @@ func handle_actions() -> void:
 
 # --- Specific Action Methods ---
 func start_dash() -> void:
+	# Instantly cancel any ongoing attack data
+	is_attacking = false
+	combo_step = 0
+	wants_to_combo = false
+	
 	is_dashing = true
-	dash_timer = dash_duration
 	
-	# Push in current movement direction, or face direction
-	if velocity == Vector2.ZERO:
-		velocity = Vector2.RIGHT * (base_speed * dash_speed_multiplier) # Default forward if idle
+	# --- NEW DODGE DIRECTION LOGIC ---
+	# Read inputs RIGHT NOW, don't wait for physics to update
+	var input_dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	
+	if input_dir != Vector2.ZERO:
+		# Player is holding a direction while dodging; override current direction
+		facing_vector = input_dir
+		current_direction = get_direction_suffix(input_dir)
+		hit_box.rotation = input_dir.angle() - PI/2
+	
+	# Dash velocity is calculated cleanly off the facing vector
+	velocity = facing_vector.normalized() * (base_speed * dash_speed_multiplier)
+	
+	var anim_name = "roll" + current_direction
+	
+	# Dynamically calculate dash duration based on the animation frames and FPS
+	if sprite.sprite_frames and sprite.sprite_frames.has_animation(anim_name):
+		var fps = sprite.sprite_frames.get_animation_speed(anim_name)
+		var frame_count = sprite.sprite_frames.get_frame_count(anim_name)
+		
+		# Protect against division by zero
+		if fps > 0.0:
+			dash_timer = float(frame_count) / float(fps)
+		else:
+			dash_timer = 0.2 
 	else:
-		velocity = velocity.normalized() * (base_speed * dash_speed_multiplier)
+		dash_timer = 0.2
 	
-	# Gain Mana on Dash
 	add_mana(2)
-	# TODO: Play dash animation / trigger invincibility frames
+	# Force the roll animation to start from frame 0
+	sprite.play(anim_name)
+	sprite.frame = 0
 
 func end_dash() -> void:
 	is_dashing = false
@@ -131,29 +217,81 @@ func end_dash() -> void:
 func start_parry() -> void:
 	is_blocking = true
 	is_parrying = true
-	# Dynamic Difficulty: Larger parry window if at critical health (Stage 3)
 	parry_window = base_parry_duration * (1.5 if damage_stage == 3 else 1.0)
 	
 func successful_parry() -> void:
 	add_mana(4)
-	# TODO: Trigger boss stun / QTE event logic here
+	EventBus.player_parry_successful.emit()
 	print("Parry Successful!")
 
 func sword_attack() -> void:
-	is_attacking = true
-	# TODO: Play sword animation, enable hitboxes
-	# Use animation signals or timers to set is_attacking back to false
-	await get_tree().create_timer(0.3).timeout 
+	# Only triggers if we are starting a fresh attack chain
+	if not is_attacking:
+		is_attacking = true
+		combo_step = 1
+		wants_to_combo = false
+		sprite.play("melee" + current_direction)
+		sprite.frame = 0 # Force start at frame 0
+
+func handle_melee_combo() -> void:
+	# Safety check: Only run this logic if we are doing a sword combo
+	if not is_attacking or combo_step == 0:
+		return
+		
+	var current_frame = sprite.frame
+	var anim_name = "melee" + current_direction
+	
+	# Dynamically calculate combo breakpoints based on the actual animation length
+	var total_frames = 45 # Default fallback
+	if sprite.sprite_frames and sprite.sprite_frames.has_animation(anim_name):
+		total_frames = sprite.sprite_frames.get_frame_count(anim_name)
+		
+	# Divide the animation evenly into 3 strikes
+	var frames_per_strike = total_frames / 3
+	
+	var strike_1_end = frames_per_strike - 1
+	var strike_2_end = (frames_per_strike * 2) - 1
+	var strike_3_end = total_frames - 1
+	
+	# Combo Logic: Check if we reached the end of an animation segment
+	if current_frame == strike_1_end and combo_step == 1:
+		if wants_to_combo:
+			combo_step = 2
+			wants_to_combo = false
+		else:
+			end_attack()
+			
+	elif current_frame == strike_2_end and combo_step == 2:
+		if wants_to_combo:
+			combo_step = 3
+			wants_to_combo = false
+		else:
+			end_attack()
+			
+	elif current_frame >= strike_3_end:
+		end_attack()
+
+func end_attack() -> void:
 	is_attacking = false
+	combo_step = 0
+	wants_to_combo = false
 
 func spell_attack() -> void:
 	if current_mana >= 4:
 		current_mana -= 4
+		EventBus.player_mana_changed.emit(current_mana)
+		
 		is_attacking = true
-		print("Casting Spell!")
-		# TODO: Instantiate spell projectile
-		await get_tree().create_timer(0.4).timeout
-		is_attacking = false
+		combo_step = 0 # 0 indicates it is a spell, not a melee combo
+		sprite.play("spell" + current_direction)
+		sprite.frame = 0
+		
+		# Wait for the specific spell animation to finish
+		await sprite.animation_finished
+		
+		# If we dodge-cancelled out of this spell, we don't want this delayed await to break our new state
+		if is_attacking and combo_step == 0:
+			end_attack()
 	else:
 		print("Not enough mana!")
 
@@ -166,11 +304,13 @@ func spell_special_attack() -> void:
 func toggle_speed_mode() -> void:
 	if not speed_mode_active and current_mana >= 4:
 		current_mana -= 4
+		EventBus.player_mana_changed.emit(current_mana)
 		speed_mode_active = true
+		EventBus.speed_mode_toggled.emit(true)
 		print("Speed Mode Activated!")
-		# Optional: Add a timer to turn it off, or drain mana over time
 	elif speed_mode_active:
 		speed_mode_active = false
+		EventBus.speed_mode_toggled.emit(false)
 		print("Speed Mode Deactivated")
 
 func interact() -> void:
@@ -179,24 +319,21 @@ func interact() -> void:
 # --- System Logic (Health & Mana) ---
 func add_mana(amount: int) -> void:
 	current_mana = clamp(current_mana + amount, 0, max_mana)
-	# TODO: Emit signal to update UI Glass Pane
+	EventBus.player_mana_changed.emit(current_mana)
 
 func take_damage() -> void:
-	time_since_last_hit = 0.0 # Reset auto-heal timer
+	time_since_last_hit = 0.0
 	
-	# Check if we were parrying
 	if is_parrying:
 		successful_parry()
 		return
 	elif is_blocking:
-		print("Damage blocked (reduced or zero damage)")
+		print("Damage blocked")
 		return
 		
-	# Increase damage stage
 	if damage_stage < 3:
 		damage_stage += 1
-		print("Player hurt! Damage stage: ", damage_stage)
-		# TODO: Emit signal to update UI Glass Pane to show cracks/red tint
+		EventBus.player_health_changed.emit(damage_stage)
 
 func handle_auto_heal(delta: float) -> void:
 	if damage_stage > 0:
@@ -204,5 +341,4 @@ func handle_auto_heal(delta: float) -> void:
 		if time_since_last_hit >= auto_heal_delay:
 			damage_stage = 0
 			time_since_last_hit = 0.0
-			print("Player Auto-Healed to Full!")
-			# TODO: Emit signal to update UI Glass Pane to remove cracks
+			EventBus.player_health_changed.emit(damage_stage)
