@@ -11,7 +11,7 @@ class_name Player
 
 # --- Systems ---
 var max_mana: int = 8
-var current_mana: int = 0
+var current_mana: int = 8
 
 # Health Stages: 0 = Full, 1 = Minor Cracks, 2 = Major Cracks, 3 = Critical (Red)
 var damage_stage: int = 0
@@ -33,8 +33,7 @@ var wants_to_combo: bool = false
 
 # Timers
 var dash_timer: float = 0.0
-var parry_window: float = 0.0
-var base_parry_duration: float = 0.2
+# Removed parry_window timers as they are now strictly frame-based!
 var base_dodge_invincibility: float = 0.2
 
 func _physics_process(delta: float) -> void:
@@ -53,8 +52,13 @@ func _physics_process(delta: float) -> void:
 		return
 		
 	if is_attacking:
-		# --- DODGE CANCEL LOGIC ---
 		var lb_held = Input.is_action_pressed("modifier_lb")
+		
+		# --- DODGE & BLOCK CANCEL LOGIC ---
+		if Input.is_action_just_pressed("modifier_lb"):
+			start_parry()
+			return # Exit attack logic immediately
+			
 		if Input.is_action_just_pressed("dash") and not lb_held:
 			start_dash()
 			return # Exit attack logic immediately
@@ -119,6 +123,15 @@ func update_animations() -> void:
 			sprite.play("melee" + current_direction)
 		else:
 			sprite.play("spell" + current_direction)
+	elif is_blocking:
+		var anim_name = "block" + current_direction
+		if sprite.animation != anim_name:
+			sprite.play(anim_name)
+			sprite.frame = 0 # Restart animation if we turn while blocking
+		
+		# Custom loop: Once it hits the end of the 30-frame animation, loop back to 15
+		if sprite.frame >= 29:
+			sprite.frame = 15
 	else:
 		if velocity.length() > 0:
 			sprite.play("run" + current_direction)
@@ -134,14 +147,15 @@ func handle_actions() -> void:
 		start_parry()
 	elif lb_held:
 		is_blocking = true
+		
+		# Frame-based parry window (Stage 3 dynamic difficulty grants a larger parry window)
+		var max_parry_frame = 21 if damage_stage == 3 else 14
+		
+		if sprite.animation.begins_with("block"):
+			is_parrying = (sprite.frame <= max_parry_frame)
 	else:
 		is_blocking = false
 		is_parrying = false
-
-	if is_parrying:
-		parry_window -= get_physics_process_delta_time()
-		if parry_window <= 0:
-			is_parrying = false
 
 	# Attack - Sword (X)
 	if Input.is_action_just_pressed("attack_sword"):
@@ -215,9 +229,16 @@ func end_dash() -> void:
 	velocity = Vector2.ZERO
 
 func start_parry() -> void:
+	# Instantly cancel any ongoing attack data
+	is_attacking = false
+	combo_step = 0
+	wants_to_combo = false
+	
 	is_blocking = true
 	is_parrying = true
-	parry_window = base_parry_duration * (1.5 if damage_stage == 3 else 1.0)
+	
+	sprite.play("block" + current_direction)
+	sprite.frame = 0
 	
 func successful_parry() -> void:
 	add_mana(4)
@@ -299,7 +320,25 @@ func sword_special_attack() -> void:
 	print("Sword Special!")
 	
 func spell_special_attack() -> void:
-	print("Spell Special!")
+	if current_mana >= 8: # Requires the entire 8-point mana bar
+		current_mana -= 8
+		EventBus.player_mana_changed.emit(current_mana)
+		
+		is_attacking = true
+		combo_step = 0 
+		sprite.play("spell" + current_direction)
+		sprite.frame = 0
+		
+		print("Casting SPECIAL Spell!")
+		
+		# Wait for the specific spell animation to finish
+		await sprite.animation_finished
+		
+		# If we dodge/block-cancelled out of this spell, we don't want this delayed await to break our new state
+		if is_attacking and combo_step == 0:
+			end_attack()
+	else:
+		print("Not enough mana for special spell!")
 
 func toggle_speed_mode() -> void:
 	if not speed_mode_active and current_mana >= 4:
