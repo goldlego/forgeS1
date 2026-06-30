@@ -1,3 +1,8 @@
 [gd_scene format=3 uid="uid://d2h3cxtjgkk0a"]
 
+[ext_resource type="PackedScene" uid="uid://6o8cuybat01f" path="res://scenes/prefabs/Player.tscn" id="1_rvslj"]
+
 [node name="Main" type="Node2D" unique_id=222038234]
+
+[node name="Player" parent="." unique_id=488144218 instance=ExtResource("1_rvslj")]
+dash_speed_multiplier = 5.0
