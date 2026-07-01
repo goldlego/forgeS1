@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://ds054kxp7qlds" path="res://scripts/Dragon.gd" id="1_cg1kk"]
 [ext_resource type="PackedScene" uid="uid://b7f61tpih4t8y" path="res://scenes/components/HitBox.tscn" id="2_diaga"]
+[ext_resource type="Texture2D" uid="uid://bb6wks3rfu1ju" path="res://assets/Dorgon/body_segment.png" id="3_8vfbt"]
+[ext_resource type="Texture2D" uid="uid://ch6cwywg1uslx" path="res://assets/Dorgon/head.png" id="4_xf20i"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_okyva"]
 
@@ -13,4 +15,46 @@ shape = SubResource("CircleShape2D_okyva")
 
 [node name="HurtBox" parent="." unique_id=447386437 instance=ExtResource("2_diaga")]
 
-[connection signal="took_damage" from="HurtBox" to="." method="_on_hurtbox_took_damage"]
+[node name="BodySegments" type="Node2D" parent="." unique_id=553327552]
+
+[node name="Head" type="Sprite2D" parent="." unique_id=1558779543]
+texture = ExtResource("4_xf20i")
+
+[node name="Reference" type="Node2D" parent="." unique_id=391558626]
+position = Vector2(429, -453)
+
+[node name="BodySegments" type="Node2D" parent="Reference" unique_id=1928799949]
+
+[node name="BodySegment1" type="Sprite2D" parent="Reference/BodySegments" unique_id=643579287]
+position = Vector2(2.085022, 59.363304)
+scale = Vector2(0.9207521, 0.8160389)
+texture = ExtResource("3_8vfbt")
+
+[node name="BodySegment2" type="Sprite2D" parent="Reference/BodySegments" unique_id=1052180663]
+position = Vector2(2.0849762, 106.363304)
+scale = Vector2(0.98366064, 0.8717931)
+texture = ExtResource("3_8vfbt")
+
+[node name="BodySegment3" type="Sprite2D" parent="Reference/BodySegments" unique_id=192774222]
+position = Vector2(2.085022, 155.36331)
+scale = Vector2(1.0408503, 0.92247874)
+texture = ExtResource("3_8vfbt")
+
+[node name="BodySegment4" type="Sprite2D" parent="Reference/BodySegments" unique_id=1194505495]
+position = Vector2(2.085022, 203.36331)
+scale = Vector2(1.1437914, 1.0137129)
+texture = ExtResource("3_8vfbt")
+
+[node name="BodySegment5" type="Sprite2D" parent="Reference/BodySegments" unique_id=128391265]
+position = Vector2(2.085022, 257.3633)
+scale = Vector2(1.069445, 0.94782156)
+texture = ExtResource("3_8vfbt")
+
+[node name="BodySegment6" type="Sprite2D" parent="Reference/BodySegments" unique_id=232989354]
+position = Vector2(2.085022, 308.3633)
+scale = Vector2(1.0236933, 0.907273)
+texture = ExtResource("3_8vfbt")
+
+[node name="Head" type="Sprite2D" parent="Reference" unique_id=884003926]
+position = Vector2(1, 466)
+texture = ExtResource("4_xf20i")

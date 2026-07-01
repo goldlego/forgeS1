@@ -6,7 +6,7 @@ enum State { ORBIT, CHARGE, CINEMATIC }
 var current_state: State = State.ORBIT
 
 # --- Stats ---
-@export var max_health: int = 100
+@export var max_health: int = 1000
 var current_health: int
 
 @export var orbit_speed: float = 150.0
