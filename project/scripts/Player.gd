@@ -1,5 +1,5 @@
 extends CharacterBody2D
-class_name Player
+class_name player
 
 # --- Node References ---
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D

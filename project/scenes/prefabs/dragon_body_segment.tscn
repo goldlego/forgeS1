@@ -1,12 +1,15 @@
 [gd_scene format=3 uid="uid://d4n0jbrixulqg"]
 
 [ext_resource type="Texture2D" uid="uid://bb6wks3rfu1ju" path="res://assets/Dorgon/body_segment.png" id="1_rh5h8"]
+[ext_resource type="Script" uid="uid://cwa22l2jv3x8l" path="res://scripts/dragon_body_segment.gd" id="1_uf6ql"]
 [ext_resource type="Script" uid="uid://b2ibuqpb5n44s" path="res://scripts/HurtBox.gd" id="2_rr4kk"]
+[ext_resource type="Texture2D" uid="uid://buie88hgc4o1f" path="res://assets/Dorgon/Tail.png" id="4_63sta"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_okyva"]
 size = Vector2(159, 35)
 
 [node name="DragonBodySegment" type="Node2D" unique_id=1576102495]
+script = ExtResource("1_uf6ql")
 
 [node name="BodySegment" type="Sprite2D" parent="." unique_id=1705801418]
 texture = ExtResource("1_rh5h8")
@@ -16,3 +19,7 @@ script = ExtResource("2_rr4kk")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox" unique_id=1846965757]
 shape = SubResource("RectangleShape2D_okyva")
+
+[node name="Tail" type="Sprite2D" parent="." unique_id=1420619177]
+position = Vector2(0, -257.16)
+texture = ExtResource("4_63sta")

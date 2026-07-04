@@ -5,4 +5,5 @@
 [node name="Main" type="Node2D" unique_id=222038234]
 
 [node name="Player" parent="." unique_id=488144218 instance=ExtResource("1_rvslj")]
+base_speed = null
 dash_speed_multiplier = 5.0
