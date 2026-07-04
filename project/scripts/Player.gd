@@ -17,6 +17,8 @@ var current_mana: int = 8
 var damage_stage: int = 0
 var time_since_last_hit: float = 0.0
 var auto_heal_delay: float = 3.0
+var time_since_last_mana_regen: float = 0.0
+var auto_mana_regen_delay: float = 1.0
 
 # --- State Flags ---
 var is_dashing: bool = false
@@ -38,6 +40,7 @@ var base_dodge_invincibility: float = 0.2
 
 func _physics_process(delta: float) -> void:
 	handle_auto_heal(delta)
+	handle_auto_mana_regen(delta)
 	
 	# Lock movement if dashing
 	if is_dashing:
@@ -307,6 +310,19 @@ func spell_attack() -> void:
 		sprite.play("spell" + current_direction)
 		sprite.frame = 0
 		
+		# ---- SPAWN FIREBALL ----
+		var fireball = Fireball.new()
+		fireball.shooter = self
+		
+		# Offset the spawn position in front of the player based on facing direction
+		var spawn_dir = facing_vector.normalized() if facing_vector != Vector2.ZERO else Vector2.DOWN
+		fireball.direction = spawn_dir
+		fireball.global_position = global_position + spawn_dir * 30.0
+		
+		fireball.spell_color = Color(1.0, 0.4, 0.0) # Fiery orange
+		get_tree().current_scene.add_child(fireball)
+		# ------------------------
+		
 		# Wait for the specific spell animation to finish
 		await sprite.animation_finished
 		
@@ -381,3 +397,10 @@ func handle_auto_heal(delta: float) -> void:
 			damage_stage = 0
 			time_since_last_hit = 0.0
 			EventBus.player_health_changed.emit(damage_stage)
+
+func handle_auto_mana_regen(delta: float) -> void:
+	if current_mana < max_mana:
+		time_since_last_mana_regen += delta
+		if time_since_last_mana_regen >= auto_mana_regen_delay:
+			add_mana(1)
+			time_since_last_mana_regen = 0.0
