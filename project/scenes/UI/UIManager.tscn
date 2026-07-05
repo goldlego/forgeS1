@@ -40,7 +40,6 @@ scale = Vector2(1, 0.514)
 texture = SubResource("AtlasTexture_vuhsd")
 expand_mode = 3
 script = ExtResource("3_ji5ya")
-test = true
 
 [node name="ManaCircle" type="TextureRect" parent="UI_Root/CornerGlass" unique_id=190574484]
 layout_mode = 0
@@ -52,7 +51,6 @@ scale = Vector2(0.775, 1.55)
 texture = SubResource("AtlasTexture_oya2x")
 script = ExtResource("3_vuhsd")
 step = 2.0
-test = true
 
 [node name="BossBar" type="TextureProgressBar" parent="UI_Root" unique_id=1682438649]
 layout_mode = 1
