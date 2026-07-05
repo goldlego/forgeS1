@@ -19,3 +19,4 @@ orbit_radius = 1000.0
 [node name="UIManager" parent="." unique_id=1632057402 instance=ExtResource("3_0bbpv")]
 
 [node name="TestMap" parent="." unique_id=1863165733 instance=ExtResource("4_rarhs")]
+position = Vector2(-951, -5084)
