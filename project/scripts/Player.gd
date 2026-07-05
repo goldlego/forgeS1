@@ -8,7 +8,7 @@ class_name Player
 
 # --- Core Stats ---
 @export var base_speed: float = 700.0
-@export var dash_speed_multiplier: float = 3.5
+@export var dash_speed_multiplier: float = 1.5
 @export var camera_smoothing : float = 5.0
 
 # --- Systems ---

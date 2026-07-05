@@ -7823,8 +7823,8 @@ animations = [{
 size = Vector2(134, 65.5)
 
 [node name="Player" type="CharacterBody2D" unique_id=488144218]
+collision_mask = 3
 script = ExtResource("1_e5pqk")
-dash_speed_multiplier = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1624823432]
 position = Vector2(0, 42)

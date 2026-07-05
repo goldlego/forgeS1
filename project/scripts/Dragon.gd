@@ -3,6 +3,7 @@ class_name Boss
 
 @export_category("Default Stats")
 @export var segment_scene: PackedScene = preload("res://scenes/prefabs/dragon_body_segment.tscn")
+@export var leg_scene: PackedScene = preload("uid://b1ej638amh4ic")
 @export var per_segment_spawn_delay : float = 0.0
 @export var speed: float = 900.0
 @export var max_segments : int = 30
@@ -19,6 +20,7 @@ var segment_scales : Array = []
 
 # Reference vars
 @onready var head: Node2D = $Head
+
 
 # THE STATE MACHINE
 enum State { ORBIT, CHARGE, CINEMATIC1, CINEMATIC2, CRYSTAL_BREATH }

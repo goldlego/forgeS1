@@ -8,7 +8,6 @@
 [node name="Main" type="Node2D" unique_id=222038234]
 
 [node name="Player" parent="." unique_id=488144218 instance=ExtResource("1_rvslj")]
-dash_speed_multiplier = 1.25
 
 [node name="Dragon" parent="." unique_id=1676978730 node_paths=PackedStringArray("Target") instance=ExtResource("2_rvslj")]
 position = Vector2(4112, -224)
