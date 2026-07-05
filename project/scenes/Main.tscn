@@ -1,9 +1,21 @@
 [gd_scene format=3 uid="uid://d2h3cxtjgkk0a"]
 
 [ext_resource type="PackedScene" uid="uid://6o8cuybat01f" path="res://scenes/prefabs/Player.tscn" id="1_rvslj"]
+[ext_resource type="PackedScene" uid="uid://dy1a7q8qsodm8" path="res://scenes/prefabs/Dragon.tscn" id="2_rvslj"]
+[ext_resource type="PackedScene" uid="uid://d4n0jbrixulqg" path="res://scenes/prefabs/dragon_body_segment.tscn" id="3_0bbpv"]
 
 [node name="Main" type="Node2D" unique_id=222038234]
 
 [node name="Player" parent="." unique_id=488144218 instance=ExtResource("1_rvslj")]
-base_speed = null
 dash_speed_multiplier = 5.0
+
+[node name="Dragon" parent="." unique_id=1676978730 node_paths=PackedStringArray("Target") instance=ExtResource("2_rvslj")]
+position = Vector2(354, -223)
+segment_scene = ExtResource("3_0bbpv")
+per_segment_spawn_delay = 0.0
+speed = 900.0
+max_angle_degrees = 20.0
+space_between_segments = 55.0
+rotation_speed = 20.0
+Target = NodePath("../Player")
+max_health = 1000

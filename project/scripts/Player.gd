@@ -91,7 +91,7 @@ func handle_movement() -> void:
 		current_speed *= 1.5
 		
 	if is_blocking:
-		current_speed *= 0.3 # Walk slower while blocking
+		current_speed *= 0.0 # Walk slower or not at all while blocking
 		
 	velocity = input_dir * current_speed
 	
