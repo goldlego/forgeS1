@@ -148,7 +148,7 @@ func spawn_body_gradually(scales: Array) -> void:
 		await get_tree().create_timer(per_segment_spawn_delay).timeout
 		
 		var new_segment = segment_scene.instantiate() as Node2D
-		new_segment.z_index = -i
+		new_segment.z_index =z_index -i
 		
 		# spawn new segment where current tail end of the snake is 
 		var current_tail = segments[segments.size()-1]

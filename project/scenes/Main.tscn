@@ -8,8 +8,13 @@
 [node name="Main" type="Node2D" unique_id=222038234]
 
 [node name="Player" parent="." unique_id=488144218 instance=ExtResource("1_rvslj")]
+collision_mask = 7
+
+[node name="TestMap" parent="." unique_id=1863165733 instance=ExtResource("4_rarhs")]
+position = Vector2(-951, -5084)
 
 [node name="Dragon" parent="." unique_id=1676978730 node_paths=PackedStringArray("Target") instance=ExtResource("2_rvslj")]
+z_index = 200
 position = Vector2(4112, -224)
 speed = 300.0
 Target = NodePath("../Player")
@@ -17,6 +22,3 @@ orbit_speed = 50.0
 orbit_radius = 1000.0
 
 [node name="UIManager" parent="." unique_id=1632057402 instance=ExtResource("3_0bbpv")]
-
-[node name="TestMap" parent="." unique_id=1863165733 instance=ExtResource("4_rarhs")]
-position = Vector2(-951, -5084)
