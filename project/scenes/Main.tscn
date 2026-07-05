@@ -11,7 +11,9 @@
 
 [node name="Dragon" parent="." unique_id=1676978730 node_paths=PackedStringArray("Target") instance=ExtResource("2_rvslj")]
 position = Vector2(4112, -224)
+speed = 300.0
 Target = NodePath("../Player")
+orbit_speed = 50.0
 orbit_radius = 1000.0
 
 [node name="UIManager" parent="." unique_id=1632057402 instance=ExtResource("3_0bbpv")]

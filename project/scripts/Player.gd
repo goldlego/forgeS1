@@ -10,7 +10,7 @@ class_name Player
 @export var base_speed: float = 700.0
 @export var dash_speed_multiplier: float = 1.5
 @export var camera_smoothing : float = 5.0
-
+@export var spellcast_delay : float = 0.275
 # --- Systems ---
 var max_mana: int = 8
 var current_mana: int = 8
@@ -18,9 +18,9 @@ var current_mana: int = 8
 # Health Stages: 0 = Full, 1 = Minor Cracks, 2 = Major Cracks, 3 = Critical (Red)
 var damage_stage: int = 0
 var time_since_last_hit: float = 0.0
-var auto_heal_delay: float = 3.0
+var auto_heal_delay: float = 2.0
 var time_since_last_mana_regen: float = 0.0
-var auto_mana_regen_delay: float = 1.0
+@export var auto_mana_regen_delay: float = 2.0
 
 # --- State Flags ---
 var is_dashing: bool = false
@@ -323,7 +323,7 @@ func spell_attack() -> void:
 		var spawn_dir = facing_vector.normalized() if facing_vector != Vector2.ZERO else Vector2.DOWN
 		fireball.direction = spawn_dir
 		fireball.global_position = global_position + spawn_dir * 30.0
-		
+		fireball.start_delay = spellcast_delay
 		fireball.spell_color = Color(1.0, 0.4, 0.0) # Fiery orange
 		get_tree().current_scene.add_child(fireball)
 		# ------------------------
