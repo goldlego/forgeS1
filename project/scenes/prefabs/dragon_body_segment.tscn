@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://buie88hgc4o1f" path="res://assets/Dorgon/Tail.png" id="4_63sta"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_okyva"]
-size = Vector2(159, 35)
+size = Vector2(159, 73.5)
 
 [node name="DragonBodySegment" type="StaticBody2D" unique_id=947194507]
 collision_layer = 2
@@ -20,4 +20,5 @@ position = Vector2(0, -230.16)
 texture = ExtResource("4_63sta")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1846965757]
+position = Vector2(0, -19.25)
 shape = SubResource("RectangleShape2D_okyva")

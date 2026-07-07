@@ -51,6 +51,7 @@ scale = Vector2(0.775, 1.55)
 texture = SubResource("AtlasTexture_oya2x")
 script = ExtResource("3_vuhsd")
 step = 2.0
+value = 8.0
 
 [node name="BossBar" type="TextureProgressBar" parent="UI_Root" unique_id=1682438649]
 layout_mode = 1

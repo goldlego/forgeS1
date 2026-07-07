@@ -11,13 +11,21 @@ config_version=5
 [application]
 
 config/name="FORGE S1"
-run/main_scene="uid://d2h3cxtjgkk0a"
+run/main_scene="uid://3oy4f10h6va6"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
 EventBus="*uid://k1g68i7ycnvr"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode=3
+window/size/resizable=false
+window/stretch/mode="viewport"
 
 [global_group]
 
@@ -90,4 +98,5 @@ modifier_lb={
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=0
 rendering_device/driver.windows="d3d12"
