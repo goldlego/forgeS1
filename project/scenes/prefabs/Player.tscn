@@ -7823,6 +7823,8 @@ animations = [{
 size = Vector2(134, 65.5)
 
 [node name="Player" type="CharacterBody2D" unique_id=488144218]
+position = Vector2(40, 12)
+collision_mask = 3
 script = ExtResource("1_e5pqk")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1624823432]
@@ -7845,5 +7847,6 @@ shape = SubResource("RectangleShape2D_u8bo3")
 disabled = true
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=874410632]
+zoom = Vector2(0.75, 0.75)
 position_smoothing_enabled = true
 position_smoothing_speed = 2.0

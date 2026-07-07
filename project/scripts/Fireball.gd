@@ -1,14 +1,59 @@
 extends Area2D
 class_name Fireball
 
+@export_category("Fireball Settings")
+
+@export_group("Combat Stats")
+@export var start_delay: float = 0.0
 @export var speed: float = 400.0
 @export var damage: int = 20
-@export var spell_color: Color = Color(1.0, 0.5, 0.0) # Orange by default
-@export var direction: Vector2 = Vector2.RIGHT
 @export var max_distance: float = 400.0
+@export var direction: Vector2 = Vector2.RIGHT
+@export var hitbox_radius: float = 18.0 # Increased default size
 
+@export_group("Homing Mechanics")
+@export var homing_enabled: bool = false
+@export var homing_turn_speed: float = 5.0 # How fast the fireball rotates to face target (radians per sec)
+
+@export_group("Base Visuals")
+@export var spell_color: Color = Color(1.0, 0.5, 0.0) # Orange by default
+@export var secondary_color: Color = Color(1.0, 0.9, 0.4) # Bright flame yellow
+@export var particle_texture_size: int = 24 # Increased
+
+@export_group("Core Particles")
+@export var core_amount: int = 120
+@export var core_lifetime: float = 0.4
+@export var core_radius: float = 12.0 # Increased
+@export var core_speed_min: float = 100.0
+@export var core_speed_max: float = 200.0
+@export var core_scale_min: float = 1.8 # Increased
+@export var core_scale_max: float = 3.6 # Increased
+
+@export_group("Trail Particles")
+@export var trail_amount: int = 60
+@export var trail_lifetime: float = 0.6
+@export var trail_radius: float = 12.0 # Increased
+@export var trail_offset: Vector2 = Vector2(-24.0, 0.0) # Adjusted for new size
+@export var trail_gravity: Vector2 = Vector2(0, -60.0)
+@export var trail_speed_min: float = 20.0
+@export var trail_speed_max: float = 50.0
+@export var trail_scale_min: float = 0.75 # Increased
+@export var trail_scale_max: float = 1.65 # Increased
+
+@export_group("Explosion Particles")
+@export var explosion_amount: int = 80
+@export var explosion_lifetime: float = 0.5
+@export var explosion_radius: float = 6.0 # Increased
+@export var explosion_speed_min: float = 120.0
+@export var explosion_speed_max: float = 280.0
+@export var explosion_scale_min: float = 1.2 # Increased
+@export var explosion_scale_max: float = 3.3 # Increased
+
+# --- Internal Variables ---
 var shooter: Node2D = null
+var target_node: Node2D = null # Set this from the spawner script to give it a target
 var distance_traveled: float = 0.0
+var current_delay: float = 0.0
 
 var core_particles: CPUParticles2D
 var trail_particles: CPUParticles2D
@@ -21,7 +66,7 @@ func _ready() -> void:
 	# 1. Setup Collision Shape
 	var collision = CollisionShape2D.new()
 	var shape = CircleShape2D.new()
-	shape.radius = 12.0
+	shape.radius = hitbox_radius
 	collision.shape = shape
 	add_child(collision)
 	
@@ -40,26 +85,26 @@ func _ready() -> void:
 	circle_tex.fill = GradientTexture2D.FILL_RADIAL
 	circle_tex.fill_from = Vector2(0.5, 0.5)
 	circle_tex.fill_to = Vector2(1.0, 0.5)
-	circle_tex.width = 16
-	circle_tex.height = 16
+	circle_tex.width = particle_texture_size
+	circle_tex.height = particle_texture_size
 	
 	# Create specific gradients for different flame components to simulate realistic heat decay:
 	var dark_color = spell_color.lerp(Color.BLACK, 0.5)
 	var light_color = spell_color.lerp(Color.WHITE, 0.6)
-	var yellow_color = Color(1.0, 0.9, 0.4) # Bright flame yellow
+	var yellow_color = secondary_color
 	
-	# 1. Core Gradient (White/Yellow-hot head cooling to orange, fading completely before shrinking to tiny points)
+	# 1. Core Gradient (White/Yellow-hot head cooling to primary, fading completely before shrinking to tiny points)
 	var core_gradient = Gradient.new()
 	core_gradient.offsets = PackedFloat32Array([0.0, 0.2, 0.5, 0.7, 1.0])
 	core_gradient.colors = PackedColorArray([
 		Color.WHITE,
 		yellow_color,
 		spell_color,
-		Color(spell_color.r, spell_color.g, spell_color.b, 0.0), # Fades out completely early
+		Color(spell_color.r, spell_color.g, spell_color.b, 0.0),
 		Color(0, 0, 0, 0)
 	])
 	
-	# 2. Trail Gradient (Starts directly as hot orange/red, fading to transparent quickly)
+	# 2. Trail Gradient (Starts directly as hot primary color, fading to transparent quickly)
 	var trail_gradient = Gradient.new()
 	trail_gradient.offsets = PackedFloat32Array([0.0, 0.35, 0.65, 1.0])
 	
@@ -71,11 +116,11 @@ func _ready() -> void:
 	trail_gradient.colors = PackedColorArray([
 		trail_start,
 		trail_mid,
-		Color(dark_color.r, dark_color.g, dark_color.b, 0.0), # Fades out completely early
+		Color(dark_color.r, dark_color.g, dark_color.b, 0.0),
 		Color(0, 0, 0, 0)
 	])
 	
-	# 4. Explosion Gradient (Flash of white/yellow, bursting to orange then cooling)
+	# 3. Explosion Gradient (Flash of white/yellow, bursting to primary then cooling)
 	var explosion_gradient = Gradient.new()
 	explosion_gradient.offsets = PackedFloat32Array([0.0, 0.2, 0.6, 1.0])
 	explosion_gradient.colors = PackedColorArray([
@@ -85,76 +130,79 @@ func _ready() -> void:
 		Color(dark_color.r, dark_color.g, dark_color.b, 0.0)
 	])
 	
-	# 2. Setup Core Particles (Dense, glowing comet head/tail)
+	# 4. Setup Core Particles
 	core_particles = CPUParticles2D.new()
-	core_particles.amount = 120
-	core_particles.lifetime = 0.4
+	core_particles.amount = core_amount
+	core_particles.lifetime = core_lifetime
 	core_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
-	core_particles.emission_sphere_radius = 8.0
+	core_particles.emission_sphere_radius = core_radius
 	core_particles.direction = Vector2(-1, 0)
 	core_particles.spread = 15.0
 	core_particles.gravity = Vector2.ZERO
-	core_particles.initial_velocity_min = 100.0
-	core_particles.initial_velocity_max = 200.0
-	core_particles.scale_amount_min = 1.2
-	core_particles.scale_amount_max = 2.4
+	core_particles.initial_velocity_min = core_speed_min
+	core_particles.initial_velocity_max = core_speed_max
+	core_particles.scale_amount_min = core_scale_min
+	core_particles.scale_amount_max = core_scale_max
 	core_particles.scale_amount_curve = taper_curve
 	core_particles.color_ramp = core_gradient
 	core_particles.texture = circle_tex
 	core_particles.local_coords = false
+	core_particles.z_index = 0 # Ensures it renders above trail
 	
-	# 4. Setup Trail Particles (Wispy, dispersing flame tail)
-	# Position is offset backwards to keep the leading white tip completely clean and bright!
+	# 5. Setup Trail Particles
 	trail_particles = CPUParticles2D.new()
-	trail_particles.position = Vector2(-16.0, 0.0)
-	trail_particles.amount = 60
-	trail_particles.lifetime = 0.6
+	trail_particles.position = trail_offset
+	trail_particles.amount = trail_amount
+	trail_particles.lifetime = trail_lifetime
 	trail_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
-	trail_particles.emission_sphere_radius = 8.0 # Matches the core size for better blending
-	trail_particles.direction = Vector2(-1, 0) # Blows backwards
-	trail_particles.spread = 30.0 # Spreads out slightly
-	trail_particles.gravity = Vector2(0, -60.0) # Upward draft (fire heat rising)
-	trail_particles.initial_velocity_min = 20.0
-	trail_particles.initial_velocity_max = 50.0
-	trail_particles.scale_amount_min = 0.5 # Larger size so they blend together into a smoke plume
-	trail_particles.scale_amount_max = 1.1
+	trail_particles.emission_sphere_radius = trail_radius
+	trail_particles.direction = Vector2(-1, 0)
+	trail_particles.spread = 30.0
+	trail_particles.gravity = trail_gravity 
+	trail_particles.initial_velocity_min = trail_speed_min
+	trail_particles.initial_velocity_max = trail_speed_max
+	trail_particles.scale_amount_min = trail_scale_min
+	trail_particles.scale_amount_max = trail_scale_max
 	trail_particles.color_ramp = trail_gradient
 	trail_particles.texture = circle_tex
-	trail_particles.local_coords = false # Vital for trail effect!
+	trail_particles.local_coords = false 
+	trail_particles.z_index = -1 # Forces trail to render behind core
 	
-	# 5. Setup Explosion Particles (Hidden initially)
+	# 6. Setup Explosion Particles
 	explosion_particles = CPUParticles2D.new()
 	explosion_particles.emitting = false
 	explosion_particles.one_shot = true
-	explosion_particles.amount = 80
-	explosion_particles.lifetime = 0.5
+	explosion_particles.amount = explosion_amount
+	explosion_particles.lifetime = explosion_lifetime
 	explosion_particles.explosiveness = 0.95
 	explosion_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
-	explosion_particles.emission_sphere_radius = 4.0
+	explosion_particles.emission_sphere_radius = explosion_radius
 	explosion_particles.spread = 180.0
 	explosion_particles.gravity = Vector2.ZERO
-	explosion_particles.initial_velocity_min = 120.0
-	explosion_particles.initial_velocity_max = 280.0
+	explosion_particles.initial_velocity_min = explosion_speed_min
+	explosion_particles.initial_velocity_max = explosion_speed_max
 	explosion_particles.damping_min = 100.0
 	explosion_particles.damping_max = 200.0
-	explosion_particles.scale_amount_min = 0.8
-	explosion_particles.scale_amount_max = 2.2
+	explosion_particles.scale_amount_min = explosion_scale_min
+	explosion_particles.scale_amount_max = explosion_scale_max
 	explosion_particles.scale_amount_curve = taper_curve
 	explosion_particles.color_ramp = explosion_gradient
 	explosion_particles.texture = circle_tex
+	explosion_particles.z_index = 1 # Forces explosion to render on top of everything
 	
-	# Add children in explicit render order (bottom-most to top-most)
-	add_child(trail_particles)     # Renders at the bottom (behind everything)
-	add_child(core_particles)      # Renders in the middle (covering the trail's spawn area)
-	add_child(explosion_particles) # Renders on top of everything during impact
+	# Add children in explicit render order
+	add_child(trail_particles)     
+	add_child(core_particles)      
+	add_child(explosion_particles) 
 	
 	# Signals
 	area_entered.connect(_on_area_entered)
 	body_entered.connect(_on_body_entered)
 	
 	# Lifetime timer to clean up if it misses everything
+	# Adds start_delay so it doesn't time out while waiting to fire!
 	lifetime_timer = Timer.new()
-	lifetime_timer.wait_time = 5.0
+	lifetime_timer.wait_time = 5.0 + start_delay
 	lifetime_timer.one_shot = true
 	lifetime_timer.timeout.connect(queue_free)
 	add_child(lifetime_timer)
@@ -164,8 +212,21 @@ func _physics_process(delta: float) -> void:
 	if has_exploded:
 		return
 		
-	# Point the fireball node in the direction of travel
+	# Homing Logic - Update direction towards the target
+	if homing_enabled and is_instance_valid(target_node):
+		var desired_direction = (target_node.global_position - global_position).normalized()
+		var current_angle = direction.angle()
+		var target_angle = desired_direction.angle()
+		var new_angle = lerp_angle(current_angle, target_angle, homing_turn_speed * delta)
+		direction = Vector2.RIGHT.rotated(new_angle).normalized()
+		
+	# Point the fireball node in the direction of travel (even if delayed)
 	rotation = direction.angle()
+	
+	# Process Start Delay
+	if current_delay < start_delay:
+		current_delay += delta
+		return
 	
 	# Move the fireball
 	var move_step = speed * delta
@@ -177,6 +238,7 @@ func _physics_process(delta: float) -> void:
 
 func _on_area_entered(area: Area2D) -> void:
 	if has_exploded: return
+	if area is Fireball: return # Prevents fireballs from hitting other fireballs
 	if shooter != null and (area == shooter or area.owner == shooter or area.get_parent() == shooter): return
 	
 	_damage_target(area)
@@ -184,6 +246,7 @@ func _on_area_entered(area: Area2D) -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if has_exploded: return
+	if body is Fireball: return # Prevents fireballs from hitting other fireballs
 	if shooter != null and (body == shooter or body.owner == shooter or body.get_parent() == shooter): return
 	
 	_damage_target(body)
