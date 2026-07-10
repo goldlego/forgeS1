@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dy1a7q8qsodm8" path="res://scenes/prefabs/Dragon.tscn" id="2_rvslj"]
 [ext_resource type="PackedScene" uid="uid://ogcgfff571hn" path="res://scenes/UI/UIManager.tscn" id="3_0bbpv"]
 [ext_resource type="PackedScene" uid="uid://dnuc51iyll470" path="res://scenes/Maps/test_map.tscn" id="4_rarhs"]
+[ext_resource type="Curve" uid="uid://djepm63ydn44" path="res://assets/Dorgon/dragon_curve.tres" id="4_vcsgt"]
 
 [node name="Main" type="Node2D" unique_id=222038234]
 
@@ -14,9 +15,13 @@ collision_mask = 7
 [node name="TestMap" parent="." unique_id=1863165733 instance=ExtResource("4_rarhs")]
 position = Vector2(-951, -5084)
 
-[node name="Dragon" parent="." unique_id=1676978730 instance=ExtResource("2_rvslj")]
+[node name="Dragon" parent="." unique_id=1676978730 node_paths=PackedStringArray("player") instance=ExtResource("2_rvslj")]
 z_index = 200
 position = Vector2(1200, -336)
-orbit_radius = 500.0
+front_legs_segment_index = 6
+front_leg_separation = 120.0
+front_leg_scale = Vector2(1.2, 1.4)
+scale_curve = ExtResource("4_vcsgt")
+player = NodePath("../Player")
 
 [node name="UIManager" parent="." unique_id=1632057402 instance=ExtResource("3_0bbpv")]
