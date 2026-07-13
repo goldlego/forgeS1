@@ -2,9 +2,13 @@
 
 [ext_resource type="Script" uid="uid://7rb6f7apr2fj" path="res://scripts/UIManager.gd" id="1_eh3gr"]
 [ext_resource type="Texture2D" uid="uid://samqogem85ux" path="res://assets/mana_circle/base_ring.png" id="2_fyy15"]
+[ext_resource type="Texture2D" uid="uid://cht32wdwldqxb" path="res://assets/glass_base_spritesheet1.png" id="2_t0uh2"]
 [ext_resource type="Texture2D" uid="uid://cquvk05mlg67q" path="res://assets/glass_base_spritesheet.png" id="2_vuhsd"]
 [ext_resource type="Script" uid="uid://xks34ldit8y3" path="res://scenes/UI/corner_glass.gd" id="3_ji5ya"]
+[ext_resource type="Texture2D" uid="uid://cpc4yxoureel6" path="res://assets/glass_base_spritesheet2.png" id="3_s40wb"]
 [ext_resource type="Script" uid="uid://dmr0fgaki30fs" path="res://scenes/UI/mana_circle.gd" id="3_vuhsd"]
+[ext_resource type="Texture2D" uid="uid://biugtcntp6n56" path="res://assets/glass_base_spritesheet3.png" id="4_degvp"]
+[ext_resource type="Texture2D" uid="uid://d3eqdnqircspm" path="res://assets/glass_base_spritesheet4.png" id="5_bvuj1"]
 [ext_resource type="Texture2D" uid="uid://w3oyfaw1sjru" path="res://assets/boss_bar_under.png" id="6_8jw0r"]
 [ext_resource type="Texture2D" uid="uid://bu6chwby1m4uy" path="res://assets/boss_bar_over.png" id="7_fil70"]
 [ext_resource type="Texture2D" uid="uid://25ff2lh4nxm5" path="res://assets/boss_bar_progress.png" id="8_mr15s"]
@@ -22,6 +26,10 @@ region = Rect2(0, 0, 256, 256)
 
 [node name="UIManager" type="CanvasLayer" unique_id=1632057402]
 script = ExtResource("1_eh3gr")
+tex_glass_intact = ExtResource("2_t0uh2")
+tex_glass_minor = ExtResource("3_s40wb")
+tex_glass_major = ExtResource("4_degvp")
+tex_glass_critical = ExtResource("5_bvuj1")
 
 [node name="UI_Root" type="Control" parent="." unique_id=1300126523]
 layout_mode = 3

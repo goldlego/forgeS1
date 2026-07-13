@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://mc2fw6io7y0e"]
+
+[ext_resource type="Script" uid="uid://diw2584nicvlc" path="res://scripts/Fireball.gd" id="1_sinyu"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_okyva"]
+
+[node name="FireBall" type="Area2D" unique_id=1978463447]
+collision_layer = 16
+collision_mask = 16
+script = ExtResource("1_sinyu")
+start_delay = 1.0
+speed = 375.0
+damage = 1
+max_distance = 450.0
+homing_enabled = true
+homing_turn_speed = 0.7
+spell_color = Color(0.18039216, 0.34509805, 1, 1)
+secondary_color = Color(1, 0.5921569, 0, 1)
+particle_texture_size = 60
+core_lifetime = 10.0
+trail_lifetime = 5.0
+explosion_lifetime = 10.0
+explosion_radius = 50.0
+explosion_scale_min = 0.6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1185948392]
+shape = SubResource("CircleShape2D_okyva")
