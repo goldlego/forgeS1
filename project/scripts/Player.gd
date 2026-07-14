@@ -6,11 +6,27 @@ class_name Player
 @onready var hit_box: Hitbox = $HitBox
 @onready var camera_2d: Camera2D = $Camera2D
 
+# --- Parry Feedback Tuning ---
+@export_category("Parry Feedback")
+@export var parry_hitstop_duration: float = 0.08
+@export var parry_hitstop_scale: float = 0.05
+@export var parry_shake_strength: float = 6.0
+@export var parry_shake_duration: float = 0.2
+
+@export_category("Block Feedback")
+@export var block_shake_strength: float = 2.0
+@export var block_shake_duration: float = 0.1
+
+var _camera_base_offset: Vector2 = Vector2.ZERO
+var _hitstop_id: int = 0
+var _shake_id: int = 0
+
 # --- Core Stats ---
 @export var base_speed: float = 700.0
 @export var dash_speed_multiplier: float = 1.5
 @export var camera_smoothing : float = 5.0
 @export var spellcast_delay : float = 0.275
+
 # --- Systems ---
 var max_mana: int = 8
 var current_mana: int = 8
@@ -18,7 +34,7 @@ var current_mana: int = 8
 # Health Stages: 0 = Full, 1 = Minor Cracks, 2 = Major Cracks, 3 = Critical (Red)
 var damage_stage: int = 0
 var time_since_last_hit: float = 0.0
-var auto_heal_delay: float = 2.0
+var auto_heal_delay: float = 3.33
 var time_since_last_mana_regen: float = 0.0
 @export var auto_mana_regen_delay: float = 2.0
 
@@ -28,6 +44,7 @@ var is_attacking: bool = false
 var is_blocking: bool = false
 var is_parrying: bool = false
 var speed_mode_active: bool = false
+var is_invincible: bool = false
 
 # --- Animation & Combo Tracking ---
 var current_direction: String = "_d" # Default facing down
@@ -37,11 +54,12 @@ var wants_to_combo: bool = false
 
 # Timers
 var dash_timer: float = 0.0
-# Removed parry_window timers as they are now strictly frame-based!
 var base_dodge_invincibility: float = 0.2
+var dodge_invincibility_timer: float = 0.0
 
 func _ready() -> void:
 	camera_2d.position_smoothing_speed = camera_smoothing
+	_camera_base_offset = camera_2d.offset
 
 func _physics_process(delta: float) -> void:
 	handle_auto_heal(delta)
@@ -50,6 +68,13 @@ func _physics_process(delta: float) -> void:
 	# Lock movement if dashing
 	if is_dashing:
 		dash_timer -= delta
+		
+		# Decrement dodge i-frames separately from the overall dash animation
+		if is_invincible:
+			dodge_invincibility_timer -= delta
+			if dodge_invincibility_timer <= 0.0:
+				is_invincible = false
+				
 		if dash_timer <= 0.0:
 			end_dash()
 		else:
@@ -137,9 +162,14 @@ func update_animations() -> void:
 			sprite.play(anim_name)
 			sprite.frame = 0 # Restart animation if we turn while blocking
 		
-		# Custom loop: Once it hits the end of the 30-frame animation, loop back to 15
-		if sprite.frame >= 29:
-			sprite.frame = 15
+		# FIX: Dynamically read frame count to support directional variants of different lengths
+		var frame_count = 30
+		if sprite.sprite_frames and sprite.sprite_frames.has_animation(anim_name):
+			frame_count = sprite.sprite_frames.get_frame_count(anim_name)
+			
+		# Loop back to the middle of the animation once it finishes
+		if sprite.frame >= frame_count - 1:
+			sprite.frame = int(frame_count / 2)
 	else:
 		if velocity.length() > 0:
 			sprite.play("run" + current_direction)
@@ -199,6 +229,8 @@ func start_dash() -> void:
 	wants_to_combo = false
 	
 	is_dashing = true
+	is_invincible = true
+	dodge_invincibility_timer = base_dodge_invincibility
 	
 	# --- NEW DODGE DIRECTION LOGIC ---
 	# Read inputs RIGHT NOW, don't wait for physics to update
@@ -224,17 +256,17 @@ func start_dash() -> void:
 		if fps > 0.0:
 			dash_timer = float(frame_count) / float(fps)
 		else:
-			dash_timer = 0.2 
+			dash_timer = 0.2
 	else:
 		dash_timer = 0.2
 	
-	add_mana(2)
 	# Force the roll animation to start from frame 0
 	sprite.play(anim_name)
 	sprite.frame = 0
 
 func end_dash() -> void:
 	is_dashing = false
+	is_invincible = false
 	velocity = Vector2.ZERO
 
 func start_parry() -> void:
@@ -250,18 +282,21 @@ func start_parry() -> void:
 	sprite.frame = 0
 	
 func successful_parry() -> void:
-	add_mana(4)
+	add_mana(4) # flat +4, no perfect-window requirement
 	EventBus.player_parry_successful.emit()
+	_do_hit_stop(parry_hitstop_duration, parry_hitstop_scale)
+	_do_screen_shake(parry_shake_duration, parry_shake_strength)
 	print("Parry Successful!")
 
 func sword_attack() -> void:
-	# Only triggers if we are starting a fresh attack chain
 	if not is_attacking:
 		is_attacking = true
 		combo_step = 1
 		wants_to_combo = false
+		hit_box.reset_hits()
+		hit_box.owner_player = self
 		sprite.play("melee" + current_direction)
-		sprite.frame = 0 # Force start at frame 0
+		sprite.frame = 0
 
 func handle_melee_combo() -> void:
 	# Safety check: Only run this logic if we are doing a sword combo
@@ -288,6 +323,7 @@ func handle_melee_combo() -> void:
 		if wants_to_combo:
 			combo_step = 2
 			wants_to_combo = false
+			hit_box.reset_hits()
 		else:
 			end_attack()
 			
@@ -295,6 +331,7 @@ func handle_melee_combo() -> void:
 		if wants_to_combo:
 			combo_step = 3
 			wants_to_combo = false
+			hit_box.reset_hits() # FIX: Added missing hitbox reset so the 3rd strike can connect
 		else:
 			end_attack()
 			
@@ -347,14 +384,14 @@ func spell_special_attack() -> void:
 		EventBus.player_mana_changed.emit(current_mana)
 		
 		is_attacking = true
-		combo_step = 0 
+		combo_step = 0
 		sprite.play("spell" + current_direction)
 		sprite.frame = 0
 		
 		# ---- SPAWN 3 FIREBALLS (SUPER SPELL) ----
 		var spawn_dir = facing_vector.normalized() if facing_vector != Vector2.ZERO else Vector2.DOWN
 		# Spread angles in radians: Left, Center, Right
-		var spread_angles = [-0.3, 0.0, 0.3] 
+		var spread_angles = [-0.3, 0.0, 0.3]
 		
 		for angle in spread_angles:
 			var fireball = Fireball.new()
@@ -366,7 +403,7 @@ func spell_special_attack() -> void:
 			fireball.global_position = global_position + dir * 30.0
 			
 			# Make the super spell look distinct (e.g., Blue or Purple fire)
-			fireball.spell_color = Color(0.2, 0.5, 1.0) 
+			fireball.spell_color = Color(0.2, 0.5, 1.0)
 			get_tree().current_scene.add_child(fireball)
 		# -----------------------------------------
 		
@@ -396,16 +433,22 @@ func add_mana(amount: int) -> void:
 	current_mana = clamp(current_mana + amount, 0, max_mana)
 	EventBus.player_mana_changed.emit(current_mana)
 
-func take_damage() -> void:
-	time_since_last_hit = 0.0
-	
-	if is_parrying:
+func take_damage(amount: int = 1, source: Node = null) -> void:
+	if is_invincible:
+		add_mana(2)
+		print("Attack dodged!")
+		return
+	elif is_parrying:
 		successful_parry()
 		return
 	elif is_blocking:
+		_do_screen_shake(block_shake_duration, block_shake_strength)
 		print("Damage blocked")
 		return
 		
+	# FIX: Only reset the auto-heal timer if we actually took damage (didn't block or parry)
+	time_since_last_hit = 0.0
+	
 	if damage_stage < 3:
 		damage_stage += 1
 		EventBus.player_health_changed.emit(damage_stage)
@@ -424,3 +467,31 @@ func handle_auto_mana_regen(delta: float) -> void:
 		if time_since_last_mana_regen >= auto_mana_regen_delay:
 			add_mana(1)
 			time_since_last_mana_regen = 0.0
+
+# --- Feedback Effects ---
+func _do_hit_stop(duration: float, scale: float) -> void:
+	_hitstop_id += 1
+	var my_id = _hitstop_id
+	Engine.time_scale = scale
+	
+	var start_usec := Time.get_ticks_usec()
+	while (Time.get_ticks_usec() - start_usec) < duration * 1_000_000.0:
+		await get_tree().process_frame
+	
+	if my_id == _hitstop_id:
+		Engine.time_scale = 1.0
+
+func _do_screen_shake(duration: float, strength: float) -> void:
+	_shake_id += 1
+	var my_id = _shake_id
+	
+	var start_usec := Time.get_ticks_usec()
+	while (Time.get_ticks_usec() - start_usec) < duration * 1_000_000.0:
+		camera_2d.offset = _camera_base_offset + Vector2(
+			randf_range(-strength, strength),
+			randf_range(-strength, strength)
+		)
+		await get_tree().process_frame
+	
+	if my_id == _shake_id:
+		camera_2d.offset = _camera_base_offset

@@ -8,8 +8,8 @@
 size = Vector2(159, 73.5)
 
 [node name="DragonBodySegment" type="StaticBody2D" unique_id=947194507]
-collision_layer = 9
-collision_mask = 2
+collision_layer = 8
+collision_mask = 3
 script = ExtResource("1_uf6ql")
 
 [node name="BodySegment" type="Sprite2D" parent="." unique_id=1705801418]

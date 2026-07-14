@@ -92,6 +92,14 @@ modifier_lb={
 ]
 }
 
+[layer_names]
+
+2d_physics/layer_1="World"
+2d_physics/layer_2="player_body"
+2d_physics/layer_3="player_hitbox"
+2d_physics/layer_4="boss_body"
+2d_physics/layer_5="boss_hitbox"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

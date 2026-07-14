@@ -12,10 +12,11 @@ size = Vector2(127, 319)
 size = Vector2(64, 45)
 
 [node name="Dragon" type="CharacterBody2D" unique_id=1676978730]
+collision_layer = 8
+collision_mask = 3
 script = ExtResource("1_cg1kk")
 front_leg_separation = 120.0
 scale_curve = ExtResource("2_8vfbt")
-transition_time = 10.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=979562765]
 position = Vector2(-1, 8)
@@ -27,9 +28,6 @@ shape = SubResource("RectangleShape2D_8vfbt")
 position = Vector2(0, 51)
 texture = ExtResource("4_xf20i")
 offset = Vector2(0, 40)
-
-[node name="BodySegments" type="Node2D" parent="." unique_id=553327552]
-visibility_layer = 2
 
 [node name="HitBox" type="Area2D" parent="." unique_id=447386437]
 position = Vector2(0, 203)

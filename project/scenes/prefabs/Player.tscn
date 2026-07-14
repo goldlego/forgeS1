@@ -7823,8 +7823,7 @@ animations = [{
 size = Vector2(134, 65.5)
 
 [node name="Player" type="CharacterBody2D" unique_id=488144218]
-collision_layer = 17
-collision_mask = 3
+collision_layer = 2
 script = ExtResource("1_e5pqk")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1624823432]
@@ -7835,16 +7834,17 @@ shape = SubResource("RectangleShape2D_okyva")
 position = Vector2(0, 2.9999998)
 scale = Vector2(2.5, 2.5)
 sprite_frames = SubResource("SpriteFrames_okyva")
-animation = &"roll_dr"
+animation = &"block_dl"
 autoplay = "idle_d"
 
 [node name="HitBox" type="Area2D" parent="." unique_id=447386437]
+collision_layer = 4
+collision_mask = 4
 script = ExtResource("10_u8bo3")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HitBox" unique_id=1539774199]
 position = Vector2(0, 115.25)
 shape = SubResource("RectangleShape2D_u8bo3")
-disabled = true
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=874410632]
 zoom = Vector2(0.75, 0.75)

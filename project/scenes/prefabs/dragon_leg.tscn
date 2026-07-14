@@ -18,8 +18,8 @@ texture = ExtResource("3_2pq0g")
 offset = Vector2(-6, 57.88)
 
 [node name="Area2D" type="Area2D" parent="." unique_id=1449995810]
-collision_layer = 2
-collision_mask = 2
+collision_layer = 8
+collision_mask = 3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1323266952]
 position = Vector2(16.5, 26)
