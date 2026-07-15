@@ -11,14 +11,15 @@
 [node name="Player" parent="." unique_id=488144218 instance=ExtResource("1_rvslj")]
 position = Vector2(1280, 808)
 collision_mask = 11
+attack_damage = 45
 
 [node name="TestMap" parent="." unique_id=1863165733 instance=ExtResource("4_rarhs")]
-position = Vector2(-951, -5084)
+position = Vector2(-1336, -4536)
 
 [node name="Dragon" parent="." unique_id=1676978730 node_paths=PackedStringArray("player") instance=ExtResource("2_rvslj")]
 z_index = 200
 position = Vector2(1272, 96)
-collision_mask = 1
+collision_layer = 24
 front_legs_segment_index = 6
 back_leg_separation = 120.0
 front_leg_scale = Vector2(1.2, 1.4)
@@ -28,9 +29,8 @@ leg_step_threshold = 70.0
 player = NodePath("../Player")
 transition_time = 15.0
 orbit_radius = 700.0
-boss_damage = 3
-walk_speed = 75.0
-walk_sine_frequency = 12.566
+walk_speed = 100.0
+walk_sine_frequency = 6.283
 walk_sine_amplitude = 50.0
 fly_leg_rotation_degrees = 145.0
 speed_lerp_weight = 0.66

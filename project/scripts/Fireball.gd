@@ -195,6 +195,26 @@ func _ready() -> void:
 	add_child(core_particles)
 	add_child(explosion_particles)
 	
+	# --- NEW: SMART PROJECTILE COLLISION LAYERS ---
+	# Turn off all default layers first
+	for i in range(1, 6):
+		set_collision_layer_value(i, false)
+		set_collision_mask_value(i, false)
+		
+	# World is Layer 1 (so fireballs explode on walls)
+	set_collision_mask_value(1, true)
+	
+	if shooter is Player:
+		# I am a Player Fireball
+		set_collision_layer_value(3, true) # I am Player Hitbox
+		set_collision_mask_value(4, true)  # I ONLY look for Boss Body/Segments
+	else:
+		# I am a Boss Fireball
+		set_collision_layer_value(5, true) # I am Boss Hitbox
+		set_collision_mask_value(2, true)  # I ONLY look for the Player Body
+		set_collision_mask_value(3, true)  # I look for the Player Sword (so it can be parried!)
+	# ----------------------------------------------
+	
 	# Signals
 	area_entered.connect(_on_area_entered)
 	body_entered.connect(_on_body_entered)
@@ -252,17 +272,20 @@ func _on_body_entered(body: Node2D) -> void:
 	explode()
 
 func _damage_target(target: Node) -> void:
-	if target.has_method("take_damage"):
-		var method_list = target.get_method_list()
-		var takes_args = false
-		for method in method_list:
-			if method.name == "take_damage" and method.args.size() > 0:
-				takes_args = true
-				break
-		if takes_args:
-			target.take_damage(damage)
-		else:
-			target.take_damage()
+	var true_target = target
+	
+	# 1. If we hit a sub-hurtbox (Area2D), check if its parent takes damage (the segment)
+	if not true_target.has_method("take_damage") and true_target.get_parent() != null and true_target.get_parent().has_method("take_damage"):
+		true_target = true_target.get_parent()
+		
+	# 2. If we hit a segment, route the damage up to the Boss
+	if true_target.get("boss_ref") != null:
+		true_target = true_target.get("boss_ref")
+		
+	# 3. Safely deal the damage! 
+	# (We pass 'self' so the Player's take_damage function knows it was a Fireball and can parry it)
+	if true_target.has_method("take_damage"):
+		true_target.take_damage(damage, self)
 
 func explode() -> void:
 	has_exploded = true

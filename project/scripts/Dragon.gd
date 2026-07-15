@@ -87,9 +87,12 @@ func _ready() -> void:
 	target_speed = walk_speed
 	
 	# Make sure the timer is actually started and connected!
+	# Make sure the timer is actually started and connected!
 	if has_node("TransitionTimer"):
 		$TransitionTimer.wait_time = transition_time
-		$TransitionTimer.timeout.connect(_on_transition_timer_timeout)
+		# Check if it was already connected in the editor!
+		if not $TransitionTimer.timeout.is_connected(_on_transition_timer_timeout):
+			$TransitionTimer.timeout.connect(_on_transition_timer_timeout)
 		$TransitionTimer.start()
 		
 	# Announce the fight has started
@@ -110,6 +113,7 @@ func _ready() -> void:
 
 @warning_ignore("unused_parameter")
 func _process(delta: float) -> void:
+	#print(current_health)
 	var look_target = player
 	if look_target:
 		# If ignoring player, look at the globally assigned random point instead
@@ -399,38 +403,34 @@ func spawn_body_gradually(scales: Array) -> void:
 		return
 		
 	for i in range(1, max_segments):
-		# pause execution for sometime
 		await get_tree().create_timer(per_segment_spawn_delay).timeout
 		
 		var new_segment = segment_scene.instantiate() as Node2D
 		new_segment.z_index = z_index - i
 		
-		# spawn new segment where current tail end of the snake is
 		var current_tail = segments[segments.size()-1]
 		new_segment.global_position = current_tail.global_position
+		
+		# --- ADD THIS LINE ---
+		new_segment.boss_ref = self 
+		# ---------------------
 		
 		if i in range(1, scales.size() + 1):
 			new_segment.Scale = scales[i-1]
 			
-		# Properly assign the tail flag BEFORE it is added to the scene tree.
 		if i == max_segments - 1:
 			new_segment.is_tail = true
 			
-		# Attach legs to the chosen segments
 		if (i == front_legs_segment_index and show_front_legs) or (i == back_legs_segment_index and show_back_legs):
 			var is_back = (i == back_legs_segment_index)
 			var current_separation = back_leg_separation if is_back else front_leg_separation
 			var current_scale = back_leg_scale if is_back else front_leg_scale
 			_attach_legs(new_segment, is_back, current_separation, current_scale)
 			
-		# deploy it into the world
 		get_parent().call_deferred("add_child", new_segment)
 		segments.append(new_segment)
 		
-		# CONNECT SEGMENT HURTBOX(ES) TO BOSS HEALTH
-		# Recurse rather than only checking a node literally named "HurtBox",
-		# so any collider anywhere in the generated segment counts toward
-		# the same shared boss health.
+		# Keep your original recursive damage setup for safety, though it's no longer strictly needed!
 		await get_tree().process_frame
 		_connect_hurtboxes_recursive(new_segment)
 

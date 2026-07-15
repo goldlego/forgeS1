@@ -5,15 +5,15 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_okyva"]
 
 [node name="FireBall" type="Area2D" unique_id=1978463447]
-collision_layer = 2
-collision_mask = 2
+collision_layer = 4
+collision_mask = 28
 script = ExtResource("1_sinyu")
 start_delay = 1.0
 speed = 375.0
 damage = 1
-max_distance = 450.0
+max_distance = 700.0
 homing_enabled = true
-homing_turn_speed = 0.7
+homing_turn_speed = 2.0
 spell_color = Color(0.18039216, 0.34509805, 1, 1)
 secondary_color = Color(1, 0.5921569, 0, 1)
 
