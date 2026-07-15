@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="FORGE S1"
-run/main_scene="uid://3oy4f10h6va6"
+run/main_scene="uid://d2h3cxtjgkk0a"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -91,6 +91,14 @@ modifier_lb={
 , Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"button_index":9,"pressure":0.0,"pressed":true,"script":null)
 ]
 }
+
+[layer_names]
+
+2d_physics/layer_1="World"
+2d_physics/layer_2="player_body"
+2d_physics/layer_3="player_hitbox"
+2d_physics/layer_4="boss_body"
+2d_physics/layer_5="boss_hitbox"
 
 [physics]
 

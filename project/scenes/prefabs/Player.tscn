@@ -14,7 +14,7 @@
 [ext_resource type="Script" uid="uid://c3i6mfrvdh3c4" path="res://scripts/HitBox.gd" id="10_u8bo3"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_okyva"]
-size = Vector2(56, 110)
+size = Vector2(71, 137)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_448ds"]
 atlas = ExtResource("2_e5pqk")
@@ -7820,31 +7820,31 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_u8bo3"]
-size = Vector2(134, 65.5)
+size = Vector2(134, 137)
 
 [node name="Player" type="CharacterBody2D" unique_id=488144218]
-position = Vector2(40, 12)
-collision_mask = 3
+collision_layer = 2
 script = ExtResource("1_e5pqk")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1624823432]
-position = Vector2(0, 42)
+position = Vector2(1.5, 28.5)
 shape = SubResource("RectangleShape2D_okyva")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=914032395]
 position = Vector2(0, 2.9999998)
 scale = Vector2(2.5, 2.5)
 sprite_frames = SubResource("SpriteFrames_okyva")
-animation = &"roll_dr"
+animation = &"block_dl"
 autoplay = "idle_d"
 
 [node name="HitBox" type="Area2D" parent="." unique_id=447386437]
+collision_layer = 4
+collision_mask = 4
 script = ExtResource("10_u8bo3")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HitBox" unique_id=1539774199]
-position = Vector2(0, 115.25)
+position = Vector2(0, 79.5)
 shape = SubResource("RectangleShape2D_u8bo3")
-disabled = true
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=874410632]
 zoom = Vector2(0.75, 0.75)

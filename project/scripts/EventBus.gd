@@ -2,7 +2,7 @@ extends Node
 
 # CORE SYSTEMS (Player & UI)
 # Sent by Player, listened to by CanvasLayer UI
-signal player_health_changed(damage_stage: int) 
+signal player_health_changed(damage_stage: int)
 signal player_mana_changed(current_mana: int)
 signal speed_mode_toggled(is_active: bool)
 
@@ -20,7 +20,7 @@ signal armor_shattered() # Triggers Phase 2
 # QUICK TIME EVENTS (QTE)
 # Sent by Game Manager/Boss, listened to by UI and Player
 signal qte_started(qte_id: String) # e.g., "mash_x", "forge_strike"
-signal qte_input_registered() 
+signal qte_input_registered()
 signal qte_resolved(success: bool)
 
 # CINEMATIC FLOW & SPECTACLE

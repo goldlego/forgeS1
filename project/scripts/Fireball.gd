@@ -9,49 +9,49 @@ class_name Fireball
 @export var damage: int = 20
 @export var max_distance: float = 400.0
 @export var direction: Vector2 = Vector2.RIGHT
-@export var hitbox_radius: float = 18.0 # Increased default size
+@export var hitbox_radius: float = 18.0 
 
 @export_group("Homing Mechanics")
 @export var homing_enabled: bool = false
-@export var homing_turn_speed: float = 5.0 # How fast the fireball rotates to face target (radians per sec)
+@export var homing_turn_speed: float = 5.0 
 
 @export_group("Base Visuals")
-@export var spell_color: Color = Color(1.0, 0.5, 0.0) # Orange by default
-@export var secondary_color: Color = Color(1.0, 0.9, 0.4) # Bright flame yellow
-@export var particle_texture_size: int = 24 # Increased
+@export var spell_color: Color = Color(1.0, 0.5, 0.0) 
+@export var secondary_color: Color = Color(1.0, 0.9, 0.4) 
+@export var particle_texture_size: int = 24 
 
 @export_group("Core Particles")
 @export var core_amount: int = 120
 @export var core_lifetime: float = 0.4
-@export var core_radius: float = 12.0 # Increased
+@export var core_radius: float = 12.0 
 @export var core_speed_min: float = 100.0
 @export var core_speed_max: float = 200.0
-@export var core_scale_min: float = 1.8 # Increased
-@export var core_scale_max: float = 3.6 # Increased
+@export var core_scale_min: float = 1.8 
+@export var core_scale_max: float = 3.6 
 
 @export_group("Trail Particles")
 @export var trail_amount: int = 60
 @export var trail_lifetime: float = 0.6
-@export var trail_radius: float = 12.0 # Increased
-@export var trail_offset: Vector2 = Vector2(-24.0, 0.0) # Adjusted for new size
+@export var trail_radius: float = 12.0 
+@export var trail_offset: Vector2 = Vector2(-24.0, 0.0) 
 @export var trail_gravity: Vector2 = Vector2(0, -60.0)
 @export var trail_speed_min: float = 20.0
 @export var trail_speed_max: float = 50.0
-@export var trail_scale_min: float = 0.75 # Increased
-@export var trail_scale_max: float = 1.65 # Increased
+@export var trail_scale_min: float = 0.75 
+@export var trail_scale_max: float = 1.65 
 
 @export_group("Explosion Particles")
 @export var explosion_amount: int = 80
 @export var explosion_lifetime: float = 0.5
-@export var explosion_radius: float = 6.0 # Increased
+@export var explosion_radius: float = 6.0 
 @export var explosion_speed_min: float = 120.0
 @export var explosion_speed_max: float = 280.0
-@export var explosion_scale_min: float = 1.2 # Increased
-@export var explosion_scale_max: float = 3.3 # Increased
+@export var explosion_scale_min: float = 1.2 
+@export var explosion_scale_max: float = 3.3 
 
 # --- Internal Variables ---
 var shooter: Node2D = null
-var target_node: Node2D = null # Set this from the spawner script to give it a target
+var target_node: Node2D = null 
 var distance_traveled: float = 0.0
 var current_delay: float = 0.0
 
@@ -93,7 +93,7 @@ func _ready() -> void:
 	var light_color = spell_color.lerp(Color.WHITE, 0.6)
 	var yellow_color = secondary_color
 	
-	# 1. Core Gradient (White/Yellow-hot head cooling to primary, fading completely before shrinking to tiny points)
+	# 1. Core Gradient
 	var core_gradient = Gradient.new()
 	core_gradient.offsets = PackedFloat32Array([0.0, 0.2, 0.5, 0.7, 1.0])
 	core_gradient.colors = PackedColorArray([
@@ -104,7 +104,7 @@ func _ready() -> void:
 		Color(0, 0, 0, 0)
 	])
 	
-	# 2. Trail Gradient (Starts directly as hot primary color, fading to transparent quickly)
+	# 2. Trail Gradient
 	var trail_gradient = Gradient.new()
 	trail_gradient.offsets = PackedFloat32Array([0.0, 0.35, 0.65, 1.0])
 	
@@ -120,7 +120,7 @@ func _ready() -> void:
 		Color(0, 0, 0, 0)
 	])
 	
-	# 3. Explosion Gradient (Flash of white/yellow, bursting to primary then cooling)
+	# 3. Explosion Gradient
 	var explosion_gradient = Gradient.new()
 	explosion_gradient.offsets = PackedFloat32Array([0.0, 0.2, 0.6, 1.0])
 	explosion_gradient.colors = PackedColorArray([
@@ -147,7 +147,7 @@ func _ready() -> void:
 	core_particles.color_ramp = core_gradient
 	core_particles.texture = circle_tex
 	core_particles.local_coords = false
-	core_particles.z_index = 0 # Ensures it renders above trail
+	core_particles.z_index = 0 
 	
 	# 5. Setup Trail Particles
 	trail_particles = CPUParticles2D.new()
@@ -158,15 +158,15 @@ func _ready() -> void:
 	trail_particles.emission_sphere_radius = trail_radius
 	trail_particles.direction = Vector2(-1, 0)
 	trail_particles.spread = 30.0
-	trail_particles.gravity = trail_gravity 
+	trail_particles.gravity = trail_gravity
 	trail_particles.initial_velocity_min = trail_speed_min
 	trail_particles.initial_velocity_max = trail_speed_max
 	trail_particles.scale_amount_min = trail_scale_min
 	trail_particles.scale_amount_max = trail_scale_max
 	trail_particles.color_ramp = trail_gradient
 	trail_particles.texture = circle_tex
-	trail_particles.local_coords = false 
-	trail_particles.z_index = -1 # Forces trail to render behind core
+	trail_particles.local_coords = false
+	trail_particles.z_index = -1 
 	
 	# 6. Setup Explosion Particles
 	explosion_particles = CPUParticles2D.new()
@@ -188,19 +188,38 @@ func _ready() -> void:
 	explosion_particles.scale_amount_curve = taper_curve
 	explosion_particles.color_ramp = explosion_gradient
 	explosion_particles.texture = circle_tex
-	explosion_particles.z_index = 1 # Forces explosion to render on top of everything
+	explosion_particles.z_index = 1 
 	
 	# Add children in explicit render order
-	add_child(trail_particles)     
-	add_child(core_particles)      
-	add_child(explosion_particles) 
+	add_child(trail_particles)
+	add_child(core_particles)
+	add_child(explosion_particles)
+	
+	# --- NEW: SMART PROJECTILE COLLISION LAYERS ---
+	# Turn off all default layers first
+	for i in range(1, 6):
+		set_collision_layer_value(i, false)
+		set_collision_mask_value(i, false)
+		
+	# World is Layer 1 (so fireballs explode on walls)
+	set_collision_mask_value(1, true)
+	
+	if shooter is Player:
+		# I am a Player Fireball
+		set_collision_layer_value(3, true) # I am Player Hitbox
+		set_collision_mask_value(4, true)  # I ONLY look for Boss Body/Segments
+	else:
+		# I am a Boss Fireball
+		set_collision_layer_value(5, true) # I am Boss Hitbox
+		set_collision_mask_value(2, true)  # I ONLY look for the Player Body
+		set_collision_mask_value(3, true)  # I look for the Player Sword (so it can be parried!)
+	# ----------------------------------------------
 	
 	# Signals
 	area_entered.connect(_on_area_entered)
 	body_entered.connect(_on_body_entered)
 	
 	# Lifetime timer to clean up if it misses everything
-	# Adds start_delay so it doesn't time out while waiting to fire!
 	lifetime_timer = Timer.new()
 	lifetime_timer.wait_time = 5.0 + start_delay
 	lifetime_timer.one_shot = true
@@ -212,7 +231,7 @@ func _physics_process(delta: float) -> void:
 	if has_exploded:
 		return
 		
-	# Homing Logic - Update direction towards the target
+	# Homing Logic
 	if homing_enabled and is_instance_valid(target_node):
 		var desired_direction = (target_node.global_position - global_position).normalized()
 		var current_angle = direction.angle()
@@ -220,7 +239,7 @@ func _physics_process(delta: float) -> void:
 		var new_angle = lerp_angle(current_angle, target_angle, homing_turn_speed * delta)
 		direction = Vector2.RIGHT.rotated(new_angle).normalized()
 		
-	# Point the fireball node in the direction of travel (even if delayed)
+	# Point the fireball node in the direction of travel
 	rotation = direction.angle()
 	
 	# Process Start Delay
@@ -238,32 +257,35 @@ func _physics_process(delta: float) -> void:
 
 func _on_area_entered(area: Area2D) -> void:
 	if has_exploded: return
-	if area is Fireball: return # Prevents fireballs from hitting other fireballs
-	if shooter != null and (area == shooter or area.owner == shooter or area.get_parent() == shooter): return
+	if area is Fireball: return 
+	if shooter != null and (area == shooter or area.get_parent() == shooter): return
 	
 	_damage_target(area)
 	explode()
 
 func _on_body_entered(body: Node2D) -> void:
 	if has_exploded: return
-	if body is Fireball: return # Prevents fireballs from hitting other fireballs
-	if shooter != null and (body == shooter or body.owner == shooter or body.get_parent() == shooter): return
+	if body is Fireball: return 
+	if shooter != null and (body == shooter or body.get_parent() == shooter): return
 	
 	_damage_target(body)
 	explode()
 
 func _damage_target(target: Node) -> void:
-	if target.has_method("take_damage"):
-		var method_list = target.get_method_list()
-		var takes_args = false
-		for method in method_list:
-			if method.name == "take_damage" and method.args.size() > 0:
-				takes_args = true
-				break
-		if takes_args:
-			target.take_damage(damage)
-		else:
-			target.take_damage()
+	var true_target = target
+	
+	# 1. If we hit a sub-hurtbox (Area2D), check if its parent takes damage (the segment)
+	if not true_target.has_method("take_damage") and true_target.get_parent() != null and true_target.get_parent().has_method("take_damage"):
+		true_target = true_target.get_parent()
+		
+	# 2. If we hit a segment, route the damage up to the Boss
+	if true_target.get("boss_ref") != null:
+		true_target = true_target.get("boss_ref")
+		
+	# 3. Safely deal the damage! 
+	# (We pass 'self' so the Player's take_damage function knows it was a Fireball and can parry it)
+	if true_target.has_method("take_damage"):
+		true_target.take_damage(damage, self)
 
 func explode() -> void:
 	has_exploded = true

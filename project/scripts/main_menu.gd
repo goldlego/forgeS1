@@ -10,6 +10,7 @@ extends Node2D
 
 @onready var audio_stream_player_2d: AudioStreamPlayer2D = $AudioStreamPlayer2D
 @onready var play_button: Button = $PlayButton # Cached for safety
+@onready var quit_button: Button = $QuitButton # Added quit button reference
 
 # Automatically fetch covers from a specific parent node or by group
 @onready var covers: Array[Node] = [$StartCover, $StartCover2, $StartCover3]
@@ -17,6 +18,12 @@ extends Node2D
 func _ready() -> void:
 	fade_covers(0.0) # Fade OUT to alpha 0
 	play_delayed_music()
+	
+	# Connect the buttons explicitly via code
+	if play_button:
+		play_button.pressed.connect(_on_play_pressed)
+	if quit_button:
+		quit_button.pressed.connect(_on_quit_pressed)
 
 func play_delayed_music() -> void:
 	await get_tree().create_timer(music_delay).timeout
