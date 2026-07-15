@@ -8,9 +8,10 @@
 
 [node name="Main" type="Node2D" unique_id=222038234]
 
-[node name="Player" parent="." unique_id=488144218 instance=ExtResource("1_rvslj")]
+[node name="Player" parent="." unique_id=488144218 node_paths=PackedStringArray("enemy") instance=ExtResource("1_rvslj")]
 position = Vector2(1280, 808)
 collision_mask = 11
+enemy = NodePath("../Dragon")
 attack_damage = 45
 
 [node name="TestMap" parent="." unique_id=1863165733 instance=ExtResource("4_rarhs")]

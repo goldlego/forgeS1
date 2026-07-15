@@ -23,7 +23,8 @@ var _hitstop_id: int = 0
 var _shake_id: int = 0
 
 # --- Core Stats ---
-@export var attack_damage: int = 10 
+@export var attack_damage: int = 35
+@export var spell_damage: int = 50
 @export var base_speed: float = 700.0
 @export var dash_speed_multiplier: float = 1.5
 @export var camera_smoothing : float = 5.0
@@ -315,6 +316,7 @@ func spell_attack() -> void:
 		# ---- SPAWN FIREBALL ----
 		var fireball = Fireball.new()
 		fireball.shooter = self
+		fireball.damage = spell_damage
 		
 		# Offset the spawn position in front of the player based on facing direction
 		var spawn_dir = facing_vector.normalized() if facing_vector != Vector2.ZERO else Vector2.DOWN
@@ -354,6 +356,8 @@ func spell_special_attack() -> void:
 			var fireball = Fireball.new()
 			fireball.shooter = self
 			fireball.start_delay = spellcast_delay
+			fireball.damage = spell_damage
+			
 			
 			# Rotate the direction vector for the spread
 			var dir = spawn_dir.rotated(angle)
