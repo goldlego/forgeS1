@@ -9,33 +9,18 @@
 [node name="Main" type="Node2D" unique_id=222038234]
 
 [node name="Player" parent="." unique_id=488144218 node_paths=PackedStringArray("enemy") instance=ExtResource("1_rvslj")]
-position = Vector2(1280, 808)
+position = Vector2(2320, 3192)
 collision_mask = 11
 enemy = NodePath("../Dragon")
-attack_damage = 45
-auto_heal_delay = 1.665
 
 [node name="TestMap" parent="." unique_id=1863165733 instance=ExtResource("4_rarhs")]
 position = Vector2(-1336, -4536)
 
 [node name="Dragon" parent="." unique_id=1676978730 node_paths=PackedStringArray("player") instance=ExtResource("2_rvslj")]
 z_index = 200
-position = Vector2(1272, 96)
+position = Vector2(2320, 2528)
 collision_layer = 24
-front_legs_segment_index = 6
-back_leg_separation = 120.0
-front_leg_scale = Vector2(1.2, 1.4)
-back_leg_scale = Vector2(1.2, 1.4)
-max_angle_degrees = 15.0
-leg_step_threshold = 70.0
 player = NodePath("../Player")
-transition_time = 15.0
-orbit_radius = 700.0
-walk_speed = 100.0
-walk_sine_frequency = 6.283
-walk_sine_amplitude = 50.0
-fly_leg_rotation_degrees = 145.0
-speed_lerp_weight = 0.66
 fireball_scene = ExtResource("4_vcsgt")
 
 [node name="UIManager" parent="." unique_id=1632057402 instance=ExtResource("3_0bbpv")]

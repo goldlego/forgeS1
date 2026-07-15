@@ -5,7 +5,7 @@ class_name Player
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var hit_box: Area2D = $HitBox # Assuming Hitbox extends Area2D
 @onready var camera_2d: Camera2D = $Camera2D
-@export var enemy : Node2D = null
+@export var enemy : Boss = null
 
 # --- Parry Feedback Tuning ---
 @export_category("Parry Feedback")
@@ -23,8 +23,8 @@ var _hitstop_id: int = 0
 var _shake_id: int = 0
 
 # --- Core Stats ---
-@export var attack_damage: int = 35
-@export var spell_damage: int = 50
+@export var attack_damage: int = 30
+@export var spell_damage: int = 55
 @export var base_speed: float = 700.0
 @export var dash_speed_multiplier: float = 1.5
 @export var camera_smoothing : float = 5.0
@@ -78,6 +78,9 @@ func _process(delta: float) -> void:
 		Engine.time_scale = 0.667
 	else:
 		Engine.time_scale = 1.0
+		
+	if enemy.current_state == enemy.State.Phase3:
+		set_collision_mask_value(4, false)
 
 func _physics_process(delta: float) -> void:
 	handle_auto_heal(delta)
