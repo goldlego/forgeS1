@@ -60,6 +60,7 @@ var moved_right : bool = false
 var current_dummy : Node2D = null
 
 func _ready():
+	$"UIManager/UI_Root/BossBar".hide()
 	$Dummy.hide()
 	$Dummy.process_mode = PROCESS_MODE_DISABLED
 	set_state(TutorialState.MOVEMENT)
@@ -162,10 +163,23 @@ func spawn_fireball_sequence(defense_type: String) -> void:
 	var random_spawn = fireball_spawns.pick_random() #picks random position from list
 	var fireball = fireball_scene.instantiate()
 	fireball.global_position = random_spawn.global_position
+	
+	#z index 4096 so it renders above everything else
+	fireball.z_index = 4096
+	
 	add_child(fireball)
 	
+	#find player node in the scene dynamically
+	var player_node = get_tree().get_first_node_in_group("Player")
+	var target_pos = global_position
+	
+	if player_node:
+		target_pos = player_node.global_position
+	else:
+		push_warning("Player node not found")
+	
 	#direct towards player
-	var direction = (Player.global_position - random_spawn.global_position).normalized()
+	var direction = (target_pos - random_spawn.global_position).normalized()
 	fireball.launch(direction,defense_type)
 	
 	#connect to handle success or failure
@@ -173,6 +187,7 @@ func spawn_fireball_sequence(defense_type: String) -> void:
 	fireball.defense_resolved.connect(_on_defense_resolved)
 	
 #evak rytubg fir defensive checks
+
 func _on_defense_resolved(success: bool, type_tested: String) -> void:
 	if success:
 		match tutorial_current_state:

@@ -12,10 +12,15 @@ func reset_dummy() -> void:
 	animated_sprite.play("idle")
 
 
-func take_damage(type:String) ->void :
+func take_damage(amount: int, source : Node = null) ->void :
 	#if dummy is dead, ignore hits
 	if process_mode == PROCESS_MODE_DISABLED:
 		return
+	#Determine the type of attack based on source
+	var type = "melee"
+	if source and source is Fireball:
+		type = "spell"
+	
 	match type:
 		"melee":
 			hit_by_attack.emit()
