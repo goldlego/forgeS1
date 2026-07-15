@@ -20,7 +20,7 @@ class_name Boss
 @export var space_between_segments: float = 55.0
 @export var rotation_speed: float = 20.0
 @export var leg_step_threshold: float = 100.0
-@onready var head: Node2D = $Head
+@onready var head: Node2D = $CollisionShape2D
 @onready var boss_bar: TextureProgressBar = $"../UIManager/UI_Root/BossBar"
 
 @export_category("AI Parameters")

@@ -36,7 +36,7 @@ var current_mana: int = 8
 
 var damage_stage: int = 0
 var time_since_last_hit: float = 0.0
-var auto_heal_delay: float = 3.33
+@export var auto_heal_delay: float = 3.33
 var time_since_last_mana_regen: float = 0.0
 @export var auto_mana_regen_delay: float = 2.0
 
@@ -72,6 +72,12 @@ func _ready() -> void:
 		# CONNECT BOTH! This ensures we catch the CharacterBody2D AND the Area2D segments/hitboxes
 		hit_box.body_entered.connect(_on_hitbox_hit)
 		hit_box.area_entered.connect(_on_hitbox_hit)
+
+func _process(delta: float) -> void:
+	if damage_stage == 3:
+		Engine.time_scale = 0.667
+	else:
+		Engine.time_scale = 1.0
 
 func _physics_process(delta: float) -> void:
 	handle_auto_heal(delta)
