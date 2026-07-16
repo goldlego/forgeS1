@@ -1,10 +1,6 @@
 extends Area2D
 class_name Fireball
 
-#tutorial additions
-signal defense_resolved(success:bool, type_tested: String)
-var expected_defense_type: String = ""
-
 @export_category("Fireball Settings")
 
 @export_group("Combat Stats")
@@ -52,10 +48,6 @@ var expected_defense_type: String = ""
 @export var explosion_speed_max: float = 280.0
 @export var explosion_scale_min: float = 1.2 
 @export var explosion_scale_max: float = 3.3 
-
-#Tutorial variables
-var tutorial_mode:bool = false
-var defense_checked: bool = false
 
 # --- Internal Variables ---
 var shooter: Node2D = null
@@ -289,42 +281,14 @@ func _damage_target(target: Node) -> void:
 	# 2. If we hit a segment, route the damage up to the Boss
 	if true_target.get("boss_ref") != null:
 		true_target = true_target.get("boss_ref")
-	
-	if tutorial_mode and true_target is Player and not defense_checked:
-		defense_checked = true
-		var success = false
-		
-		if expected_defense_type == "dodge":
-			success = false
-		elif expected_defense_type == "block":
-			success = true_target.is_blocking and not true_target.is_parrying
-		elif expected_defense_type == "parry":
-			success = true_target.is_parrying
-		
-		defense_resolved.emit(success, expected_defense_type)
 		
 	# 3. Safely deal the damage! 
 	# (We pass 'self' so the Player's take_damage function knows it was a Fireball and can parry it)
 	if true_target.has_method("take_damage"):
 		true_target.take_damage(damage, self)
 
-
-func launch(dir:Vector2, def_type: String) -> void:
-	direction = dir
-	expected_defense_type = def_type
-	tutorial_mode = true
-
 func explode() -> void:
 	has_exploded = true
-	
-	#tutorial dodge check
-	#if fireball explodes(hits wall) without hitting player, and thing was to dodge, then its a success
-	if tutorial_mode and not defense_checked: 
-		defense_checked = true
-		if expected_defense_type == "dodge":
-			defense_resolved.emit(true, expected_defense_type)
-		else:
-			defense_resolved.emit(false, expected_defense_type)
 	
 	# Stop ongoing emission
 	core_particles.emitting = false

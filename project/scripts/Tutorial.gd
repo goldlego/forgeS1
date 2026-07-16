@@ -62,7 +62,7 @@ var current_dummy : Node2D = null
 func _ready():
 	$"UIManager/UI_Root/BossBar".hide()
 	$Dummy.hide()
-	$Dummy.process_mode = PROCESS_MODE_DISABLED
+	#$Dummy.process_mode = PROCESS_MODE_DISABLED
 	set_state(TutorialState.MOVEMENT)
 	
 func _process(_delta):
@@ -134,11 +134,11 @@ func _on_dummy_hit_by_attack() -> void:
 		$Dummy/AnimatedSprite2D.play("hit")
 		attack_count += 1
 		if attack_count >= 3:
-			$Dummy.process_mode = PROCESS_MODE_DISABLED #so that the dummy doesnt get hit while dying
+			##$Dummy.process_mode = PROCESS_MODE_DISABLED #so that the dummy doesnt get hit while dying
 			$Dummy/AnimatedSprite2D.play("death")
 			await $Dummy/AnimatedSprite2D.animation_finished
 			$Dummy.hide()
-			$Dummy.process_mode = PROCESS_MODE_DISABLED
+			#$Dummy.process_mode = PROCESS_MODE_DISABLED
 			set_state(TutorialState.FIREBALL)
 
 func _on_dummy_hit_by_spell() -> void:
@@ -146,11 +146,11 @@ func _on_dummy_hit_by_spell() -> void:
 		$Dummy/AnimatedSprite2D.play("hit")
 		fireball_count += 1
 		if fireball_count >=1 : #number of fireballs to progreess
-			$Dummy.process_mode = PROCESS_MODE_DISABLED #so that the dummy doesnt get hit while dying
+			##$Dummy.process_mode = PROCESS_MODE_DISABLED #so that the dummy doesnt get hit while dying
 			$Dummy/AnimatedSprite2D.play("death")
 			await $Dummy/AnimatedSprite2D.animation_finished
 			$Dummy.hide()
-			$Dummy.process_mode = PROCESS_MODE_DISABLED
+			#$Dummy.process_mode = PROCESS_MODE_DISABLED
 			set_state(TutorialState.DODGE)
 
 func spawn_fireball_sequence(defense_type: String) -> void:
