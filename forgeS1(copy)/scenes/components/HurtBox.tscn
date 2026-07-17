@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://cu7ixxqq2nnc6"]
+
+[ext_resource type="Script" uid="uid://b2ibuqpb5n44s" path="res://scripts/HurtBox.gd" id="1_kuooi"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_okyva"]
+
+[node name="HurtBox" type="Area2D" unique_id=801077819]
+script = ExtResource("1_kuooi")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1846965757]
+shape = SubResource("RectangleShape2D_okyva")

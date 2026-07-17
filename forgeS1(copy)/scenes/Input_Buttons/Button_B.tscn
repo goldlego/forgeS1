@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bwkiii5es3oy4"]
+
+[ext_resource type="Texture2D" uid="uid://ckqscch2bj7do" path="res://assets/kenney_input-prompts-pixel/Tiles/tile_0005.png" id="1_1ku01"]
+
+[node name="ButtonB" type="Sprite2D" unique_id=309394450]
+texture = ExtResource("1_1ku01")

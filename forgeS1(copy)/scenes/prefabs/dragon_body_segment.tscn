@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://d4n0jbrixulqg"]
+
+[ext_resource type="Texture2D" uid="uid://bb6wks3rfu1ju" path="res://assets/Dorgon/body_segment.png" id="1_rh5h8"]
+[ext_resource type="Script" uid="uid://cwa22l2jv3x8l" path="res://scripts/dragon_body_segment.gd" id="1_uf6ql"]
+[ext_resource type="Texture2D" uid="uid://buie88hgc4o1f" path="res://assets/Dorgon/Tail.png" id="4_63sta"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_okyva"]
+size = Vector2(159, 73.5)
+
+[node name="DragonBodySegment" type="StaticBody2D" unique_id=1748421963]
+collision_layer = 8
+collision_mask = 5
+script = ExtResource("1_uf6ql")
+
+[node name="BodySegment" type="Sprite2D" parent="." unique_id=1705801418]
+texture = ExtResource("1_rh5h8")
+
+[node name="Tail" type="Sprite2D" parent="." unique_id=1420619177]
+visible = false
+position = Vector2(0, -230.16)
+texture = ExtResource("4_63sta")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1846965757]
+position = Vector2(0, -19.25)
+shape = SubResource("RectangleShape2D_okyva")
+
+[node name="HurtBox" type="Area2D" parent="." unique_id=1598749632]
+collision_layer = 8
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBox" unique_id=626389844]
+position = Vector2(0, -19.25)
+shape = SubResource("RectangleShape2D_okyva")

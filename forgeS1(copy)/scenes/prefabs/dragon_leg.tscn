@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://b1ej638amh4ic"]
+
+[ext_resource type="Texture2D" uid="uid://l4douh25is0f" path="res://assets/Dorgon/shoulder.png" id="1_77aqd"]
+[ext_resource type="Script" uid="uid://cbprqujxd1dat" path="res://scripts/dragon_leg.gd" id="1_n8lss"]
+[ext_resource type="Texture2D" uid="uid://c6npye3llnwgh" path="res://assets/Dorgon/leg.png" id="3_2pq0g"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_okyva"]
+size = Vector2(59, 140)
+
+[node name="DragonShoulder" type="Sprite2D" unique_id=1581076512]
+texture = ExtResource("1_77aqd")
+script = ExtResource("1_n8lss")
+
+[node name="DragonLeg" type="Sprite2D" parent="." unique_id=1524984162]
+z_index = -250
+position = Vector2(0, 86)
+texture = ExtResource("3_2pq0g")
+offset = Vector2(-6, 57.88)
+
+[node name="Area2D" type="Area2D" parent="." unique_id=1449995810]
+collision_layer = 8
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1323266952]
+light_mask = 0
+visibility_layer = 0
+position = Vector2(16.5, 26)
+shape = SubResource("RectangleShape2D_okyva")
+disabled = true
+
+[connection signal="area_entered" from="Area2D" to="." method="_on_area_2d_area_entered"]
+[connection signal="area_exited" from="Area2D" to="." method="_on_area_2d_area_exited"]
