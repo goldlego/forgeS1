@@ -81,9 +81,9 @@ func _process(delta: float) -> void:
 		Engine.time_scale = 0.667
 	else:
 		Engine.time_scale = 1.0
-		
-	if enemy.current_state == enemy.State.Phase3:
-		set_collision_mask_value(4, false)
+	if enemy != null:
+		if enemy.current_state == enemy.State.Phase3:
+			set_collision_mask_value(4, false)
 
 func _physics_process(delta: float) -> void:
 	handle_auto_heal(delta)
