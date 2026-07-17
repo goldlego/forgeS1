@@ -79,3 +79,18 @@ texture_under = ExtResource("6_8jw0r")
 texture_over = ExtResource("7_fil70")
 texture_progress = ExtResource("8_mr15s")
 texture_progress_offset = Vector2(51, 13)
+
+[node name="PromptLabel" type="RichTextLabel" parent="." unique_id=696211932]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -50.0
+offset_right = 200.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(2.5, 2.5)
+bbcode_enabled = true

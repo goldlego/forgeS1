@@ -19,7 +19,14 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 
 func _on_body_entered(body: Node) -> void:
-	_try_hit(body)
+	#_try_hit(body)
+	#ignore player themselves
+	if body.is_in_group("player"):
+		return
+	#if body is anything else damageable, hit it
+	if body.has_method("take_damage"):
+		#passed 'self' so that hit object knows who hit it
+		body.take_damage(damage, self)
 
 func _on_area_entered(area: Area2D) -> void:
 	# Check if the Area itself takes damage, OR if its parent takes damage (the Segments)
