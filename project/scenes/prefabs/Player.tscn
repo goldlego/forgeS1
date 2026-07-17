@@ -7848,5 +7848,11 @@ shape = SubResource("RectangleShape2D_u8bo3")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=874410632]
 zoom = Vector2(0.75, 0.75)
+limit_left = -2129
+limit_top = -1282
+limit_right = 6638
+limit_bottom = 6590
 position_smoothing_enabled = true
 position_smoothing_speed = 2.0
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1685621556]

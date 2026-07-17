@@ -234,6 +234,7 @@ func _on_qte_completed() -> void:
 				get_parent().call_deferred("add_child", explosion)
 			current_phase3_substate = Phase3SubState.DEFEATED
 			# Wait 1 second, then switch to credits
+			EventBus.boss_died.emit()
 			await get_tree().create_timer(3.0).timeout
 			get_tree().change_scene_to_file("res://scenes/Credits.tscn")
 		return
@@ -383,6 +384,11 @@ func _physics_process_phase3(delta: float) -> void:
 		Phase3SubState.ASCENDING:
 			var to_target = phase3_ascend_target - global_position
 			target_speed = fly_speed * 1.5
+			#set_collision_mask_value(1, false)
+			#set_collision_mask_value(2, false)
+			#set_collision_mask_value(3, false)
+			#set_collision_mask_value(4, false)
+			#set_collision_mask_value(5, false)
 			if to_target.length_squared() > 100.0:
 				velocity = to_target.normalized() * speed
 			else:
@@ -489,6 +495,11 @@ func _update_leg_ik(delta: float) -> void:
 		var right = leg_pair["right"]
 		
 		if is_flying:
+			set_collision_mask_value(1, false)
+			set_collision_mask_value(2, false)
+			set_collision_mask_value(3, false)
+			set_collision_mask_value(4, false)
+			set_collision_mask_value(5, false)
 			left["is_stepping"] = false
 			right["is_stepping"] = false
 			

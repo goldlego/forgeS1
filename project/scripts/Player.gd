@@ -72,6 +72,9 @@ func _ready() -> void:
 		# CONNECT BOTH! This ensures we catch the CharacterBody2D AND the Area2D segments/hitboxes
 		hit_box.body_entered.connect(_on_hitbox_hit)
 		hit_box.area_entered.connect(_on_hitbox_hit)
+		
+	# Audio: connect AnimatedSprite2D frame changes for frame-accurate footstep triggers
+	sprite.frame_changed.connect(_on_sprite_frame_changed)
 
 func _process(delta: float) -> void:
 	if damage_stage == 3:
@@ -214,6 +217,7 @@ func start_dash() -> void:
 	wants_to_combo = false
 	
 	is_dashing = true
+	EventBus.player_rolled.emit()  # Audio: dodge-roll SFX
 	is_invincible = true
 	dodge_invincibility_timer = base_dodge_invincibility
 	
@@ -263,6 +267,7 @@ func sword_attack() -> void:
 		is_attacking = true
 		combo_step = 1
 		wants_to_combo = false
+		EventBus.player_attacked.emit()  # Audio: sword swing SFX
 		
 		# Safely pass variables to the HitBox
 		hit_box.set("owner_player", self)
@@ -296,12 +301,14 @@ func handle_melee_combo() -> void:
 		if wants_to_combo:
 			combo_step = 2
 			wants_to_combo = false
+			EventBus.player_attacked.emit()  # Audio: swing 2 no-impact SFX
 			if hit_box.has_method("reset_hits"): hit_box.reset_hits()
 		else: end_attack()
 	elif current_frame == strike_2_end and combo_step == 2:
 		if wants_to_combo:
 			combo_step = 3
 			wants_to_combo = false
+			EventBus.player_attacked.emit()  # Audio: swing 3 no-impact SFX
 			if hit_box.has_method("reset_hits"): hit_box.reset_hits() 
 		else: end_attack()
 	elif current_frame >= strike_3_end:
@@ -321,6 +328,7 @@ func spell_attack() -> void:
 		combo_step = 0 # 0 indicates it is a spell, not a melee combo
 		sprite.play("spell" + current_direction)
 		sprite.frame = 0
+		EventBus.player_cast_spell.emit()
 		
 		# ---- SPAWN FIREBALL ----
 		var fireball = Fireball.new()
@@ -355,6 +363,7 @@ func spell_special_attack() -> void:
 		combo_step = 0
 		sprite.play("spell" + current_direction)
 		sprite.frame = 0
+		EventBus.player_cast_special_spell.emit()
 		
 		# ---- SPAWN 3 FIREBALLS (SUPER SPELL) ----
 		var spawn_dir = facing_vector.normalized() if facing_vector != Vector2.ZERO else Vector2.DOWN
@@ -366,7 +375,6 @@ func spell_special_attack() -> void:
 			fireball.shooter = self
 			fireball.start_delay = spellcast_delay
 			fireball.damage = spell_damage
-			
 			
 			# Rotate the direction vector for the spread
 			var dir = spawn_dir.rotated(angle)
@@ -416,6 +424,10 @@ func take_damage(amount: int = 1, source: Node = null) -> void:
 	if damage_stage < 3:
 		damage_stage += 1
 		EventBus.player_health_changed.emit(damage_stage)
+		
+	# Audio: notify only when a fireball actually dealt damage (not blocked/parried)
+	if source and source is Fireball:
+		EventBus.fireball_hit_player.emit()
 
 func handle_auto_heal(delta: float) -> void:
 	if damage_stage > 0:
@@ -462,3 +474,24 @@ func _on_hitbox_hit(node: Node) -> void:
 		successful_parry()
 		node.queue_free()
 		return
+
+# --- Audio Support ---
+## Called every time AnimatedSprite2D advances a frame.
+## Emits EventBus.footstep on the first frame and the mid-cycle frame of any
+## "run_*" animation so AudioManager can play a footstep sound in sync.
+func _on_sprite_frame_changed() -> void:
+	# Only care about run animations
+	if not sprite.animation.begins_with("run"):
+		return
+	# Suppress footsteps during combat states
+	if is_attacking or is_dashing or is_blocking:
+		return
+
+	var frame_count: int = 2
+	if sprite.sprite_frames and sprite.sprite_frames.has_animation(sprite.animation):
+		frame_count = sprite.sprite_frames.get_frame_count(sprite.animation)
+
+	# Fire on frame 0 (left foot) and the mid-cycle frame (right foot)
+	var mid_frame: int = max(1, frame_count / 2)
+	if sprite.frame == 0 or sprite.frame == mid_frame:
+		EventBus.footstep.emit()

@@ -18,6 +18,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 EventBus="*uid://k1g68i7ycnvr"
+AudioManager="*uid://cpp34jpa1prde"
 
 [display]
 

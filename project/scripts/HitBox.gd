@@ -49,6 +49,8 @@ func _try_hit(node: Node) -> void:
 	if node.has_method("take_damage"):
 		_already_hit.append(true_target)
 		node.take_damage(damage, owner_player)
+		EventBus.sword_hit_landed.emit()  # Audio: impact SFX on confirmed dragon contact
+
 
 
 # Call this at the start of each swing/combo step

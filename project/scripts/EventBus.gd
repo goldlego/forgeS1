@@ -12,6 +12,19 @@ signal boss_took_damage(new_health: int)
 signal player_parry_successful()
 signal boss_stunned()
 
+# AUDIO EVENTS
+# Sent by gameplay scripts, listened to exclusively by AudioManager
+signal player_attacked()         # Player began a sword swing (fires on EVERY swing press, including combos)
+signal player_rolled()           # Player executed a dodge roll (start_dash called)
+signal boss_fired_fireball()     # Dragon launched a fireball projectile
+signal fireball_hit_player()     # A fireball dealt real damage to the player (not blocked/parried)
+signal boss_died()               # Boss HP reached zero; triggers music fade-out
+signal footstep()                # Player run footstep, frame-accurate from AnimatedSprite2D
+signal sword_hit_landed()        # Sword made confirmed contact with the dragon
+signal player_cast_spell()       # Player cast a regular spell
+signal player_cast_special_spell() # Player cast a special spell
+signal player_fireball_hit()     # A player's fireball hit an enemy
+
 # BOSS PHASES
 # Sent by Boss, listened to by Game Manager / Audio
 signal boss_phase_changed(new_phase: int)
