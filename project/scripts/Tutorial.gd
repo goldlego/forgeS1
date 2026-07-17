@@ -1,6 +1,5 @@
 extends Node2D
 
-@export var dummy_scene: PackedScene
 enum TutorialState {MOVEMENT, ATTACK, FIREBALL, DODGE, BLOCK , PARRY, COMPLETE}
 var tutorial_current_state = TutorialState
 
@@ -41,7 +40,7 @@ const img_block = "[img=16x16]res://assets/kenney_input-prompts-pixel/Tiles/tile
 const img_parry = "[img=16x16]res://assets/kenney_input-prompts-pixel/Tiles/tile_0553.png[/img]"
 
 #Scene references
-@export var fireball_scene : PackedScene
+@export var tutorial_fireball_scene : PackedScene
 #Spawn positions (for the nodes just place them anywhere in the map,
 @onready var dummy_spawn_1 = $DummySpawns/DummySpawn1
 @onready var dummy_spawn_2 = $DummySpawns/DummySpawn2
@@ -154,23 +153,33 @@ func _on_dummy_hit_by_spell() -> void:
 			set_state(TutorialState.DODGE)
 
 func spawn_fireball_sequence(defense_type: String) -> void:
+	print("[", Time.get_ticks_msec(), "ms]breakpoint A Sequence started for phase: ", defense_type)
 	#delay so the player can read the prompt
 	await get_tree().create_timer(2).timeout
+	print("[", Time.get_ticks_msec(), "ms]breakpoint B, 2 second timer finished ")
 	if fireball_spawns.is_empty():
-		print("Error: no child nodes under FireballSpawns")
+		print("[", Time.get_ticks_msec(), "ms]Error: no child nodes under FireballSpawns")
 		return
 	
 	var random_spawn = fireball_spawns.pick_random() #picks random position from list
-	var fireball = fireball_scene.instantiate()
-	fireball.global_position = random_spawn.global_position
+	print("[", Time.get_ticks_msec(), "ms]breakpoint C, Spawn Point selected : ", random_spawn.name)
+	var fireball = tutorial_fireball_scene.instantiate()
+	print("[", Time.get_ticks_msec(), "ms]breakpoint D, fireball instantiated in memory")
 	
-	#z index 4096 so it renders above everything else
-	fireball.z_index = 4096
+	fireball.collision_layer = 0 #nothing should be able to hit fireball
+	fireball.collision_mask = 0
+	fireball.set_collision_mask_value(2,true) #look only for layer 2
 	
 	add_child(fireball)
+	print("[", Time.get_ticks_msec(), "ms]VISUAL CHECK -> Visible: ", fireball.visible, " | Scale: ", fireball.scale, " | Modulate Alpha: ", fireball.modulate.a)
+	fireball.global_position = random_spawn.global_position
+	#z index 4096 so it renders above everything else
+	fireball.z_index = 4096
+	print("[", Time.get_ticks_msec(), "ms]breakpoint E, fireball added to scene tree at position: ", fireball.global_position)
 	
 	#find player node in the scene dynamically
-	var player_node = get_tree().get_first_node_in_group("Player")
+	var player_node = get_tree().get_first_node_in_group("player")
+	print("[", Time.get_ticks_msec(), "ms]breakpoint F, looking for player, found? ", player_node !=null)
 	var target_pos = global_position
 	
 	if player_node:
@@ -179,12 +188,14 @@ func spawn_fireball_sequence(defense_type: String) -> void:
 		push_warning("Player node not found")
 	
 	#direct towards player
-	var direction = (target_pos - random_spawn.global_position).normalized()
-	fireball.launch(direction,defense_type)
-	
+	#var direction = (target_pos - random_spawn.global_position).normalized()
 	#connect to handle success or failure
-	
 	fireball.defense_resolved.connect(_on_defense_resolved)
+	print("[", Time.get_ticks_msec(), "ms]breakpoint G, signal connected successfully")
+	
+	
+	fireball.launch(random_spawn.global_position,player_node,defense_type)
+	print("[", Time.get_ticks_msec(), "ms]breakpoint H, launched successfully")
 	
 #evak rytubg fir defensive checks
 

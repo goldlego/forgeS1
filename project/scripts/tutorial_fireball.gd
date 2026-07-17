@@ -41,12 +41,15 @@ func _physics_process(delta:float)->void:
 		rotation = direction.angle()
 	
 func _on_body_entered(body: Node2D) -> void:
+	print("Tutorial Fireball Crashed into : ", body.name) #check to see where its crashing
 	_process_collision(body)
 
 func _on_area_entered(area : Node2D) -> void:
 	_process_collision(area)
 
 func _process_collision(node: Node2D) -> void:
+	
+	print("Tutorial Fireball Crashed into : ", node.name) #check to see where its crashing
 	if has_exploded:
 		return
 	
