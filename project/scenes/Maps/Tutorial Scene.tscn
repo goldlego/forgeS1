@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://djkqvy4ox1ktm" path="res://scripts/Tutorial.gd" id="1_ppd18"]
 [ext_resource type="PackedScene" uid="uid://des1xa3emroft" path="res://scenes/prefabs/tutorial_FireBall.tscn" id="2_8xbkf"]
 [ext_resource type="Texture2D" uid="uid://bh7gowv7gndtp" path="res://assets/With shadows/ShieldBlockStart.png" id="3_fvfou"]
-[ext_resource type="Script" uid="uid://cuufki2uv5y56" path="res://scripts/Player.gd" id="3_mhpuy"]
+[ext_resource type="Script" uid="uid://d2akk0rfxqd7n" path="res://scripts/Player.gd" id="3_mhpuy"]
 [ext_resource type="Texture2D" uid="uid://vlxwg5fkkd4w" path="res://assets/With shadows/ShieldBlockMid.png" id="4_xopns"]
 [ext_resource type="Texture2D" uid="uid://bj17keh7ikrl3" path="res://assets/Idle.png" id="5_l7qtb"]
 [ext_resource type="Texture2D" uid="uid://b82yw4k2n3m8q" path="res://assets/With shadows/Idle.png" id="6_q8qt2"]

@@ -117,4 +117,3 @@ func _explode() -> void:
 	#put particle effects here later idk if we have it rn
 	queue_free()
 	
->>>>>>> messing-with-player-fortutorial-15-july
