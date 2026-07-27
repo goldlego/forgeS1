@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://6o8cuybat01f"]
 
-[ext_resource type="Script" uid="uid://d2akk0rfxqd7n" path="res://scripts/Player.gd" id="1_e5pqk"]
+[ext_resource type="Script" uid="uid://cuufki2uv5y56" path="res://scripts/Player.gd" id="1_e5pqk"]
 [ext_resource type="Texture2D" uid="uid://bj17keh7ikrl3" path="res://assets/Idle.png" id="2_dnu5j"]
 [ext_resource type="Texture2D" uid="uid://bh7gowv7gndtp" path="res://assets/With shadows/ShieldBlockStart.png" id="2_e5pqk"]
 [ext_resource type="Texture2D" uid="uid://ehu8o2ogjgr5" path="res://assets/With shadows/Melee.png" id="3_2ad00"]

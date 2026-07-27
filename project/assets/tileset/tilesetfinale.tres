@@ -1,3 +1,51 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:2fc477d51a153f33fe80668816f64556eea4c06081c640d136cdab05e7df8ed3
-size 2501
+[gd_resource type="TileSet" format=3 uid="uid://bcmr4px03sn1q"]
+
+[ext_resource type="Texture2D" uid="uid://46oayywgldnd" path="res://assets/tileset/Sprite-0002.png" id="2_w6fld"]
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_ychb8"]
+tile_data = PackedInt32Array(0, 262149, 2, 65536, 262149, 3)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8ldni"]
+texture = ExtResource("2_w6fld")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+1:0/0 = 0
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+2:0/0 = 0
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+3:0/0 = 0
+3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+4:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+1:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+2:1/0 = 0
+3:1/0 = 0
+3:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+4:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+1:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+2:2/0 = 0
+2:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+3:2/0 = 0
+3:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+4:2/0 = 0
+0:3/0 = 0
+0:3/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16.152596, -32, 15.954407, -32, 16.251694, -19.819141, 23.981163, -20.215525, 23.981163, 23.98116, -23.882065, 23.98116, -23.98116, -20.314621, -16.152596, -20.116428)
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+4:3/0/physics_layer_0/polygon_0/points = PackedVector2Array(-11.990578, -32, 13.477013, -32, 13.972496, -28.242275, 15.954407, -32, 22.792015, -32, 23.683876, -12.5851555, 18.927277, 1.9819145, 24.27845, -3.5674477, 30.818764, -6.441223, 30.620575, 4.0629234, 27.053123, 11.594196, 12.981537, 24.37754, 7.927658, 27.251316, 2.477394, 28.83685, -8.621323, 28.63866, -23.882065, 25.170307, -29.530518, 19.224564, -30.71967, 12.386963, -27.053127, 11.891483, -29.827805, 4.85569, -32, -6.8376045, -26.161266, -4.7565956, -21.801056, -0.1981926, -26.359455, -16.548983, -26.458553, -25.86398, -25.071213, -32, -13.477013, -22.89111)
+0:4/0 = 0
+1:4/0 = 0
+2:4/0 = 0
+3:4/0 = 0
+4:4/0 = 0
+
+[resource]
+tile_size = Vector2i(64, 64)
+physics_layer_0/collision_layer = 1
+sources/5 = SubResource("TileSetAtlasSource_8ldni")
+pattern_0 = SubResource("TileMapPattern_ychb8")

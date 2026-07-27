@@ -451,8 +451,12 @@ func _do_hit_stop(duration: float, scale: float) -> void:
 	Engine.time_scale = scale
 	var start_usec := Time.get_ticks_usec()
 	while (Time.get_ticks_usec() - start_usec) < duration * 1_000_000.0:
+		if not is_inside_tree():
+			return
 		await get_tree().process_frame
-	if my_id == _hitstop_id:
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
+	if my_id == _hitstop_id and is_inside_tree():
 		Engine.time_scale = 1.0
 
 func _do_screen_shake(duration: float, strength: float) -> void:
@@ -460,9 +464,13 @@ func _do_screen_shake(duration: float, strength: float) -> void:
 	var my_id = _shake_id
 	var start_usec := Time.get_ticks_usec()
 	while (Time.get_ticks_usec() - start_usec) < duration * 1_000_000.0:
+		if not is_inside_tree():
+			return
 		camera_2d.offset = _camera_base_offset + Vector2(randf_range(-strength, strength), randf_range(-strength, strength))
 		await get_tree().process_frame
-	if my_id == _shake_id:
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
+	if my_id == _shake_id and is_inside_tree():
 		camera_2d.offset = _camera_base_offset
 
 # --- UPDATED: Dealing Damage to the Boss ---

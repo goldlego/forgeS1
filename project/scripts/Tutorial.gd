@@ -92,6 +92,8 @@ func set_state(new_state: TutorialState) -> void:
 			spawn_fireball_sequence("parry")
 		TutorialState.COMPLETE:
 			prompt_label.text = "[center]Tutorial Complete![/center]"
+			await get_tree().create_timer(3).timeout
+			get_tree().change_scene_to_file("res://scenes/Main.tscn")
 
 func handle_current_state_input() ->void:
 	if tutorial_current_state == TutorialState.MOVEMENT:
