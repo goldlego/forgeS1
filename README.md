@@ -101,7 +101,7 @@ Systems Design Team
 - Praneeth Singh (chpraneeth994)
  
 Arts Team
-- Vishal Manikanta (OrewaZoro-spark)
+- V Vishal Manikanta (OrewaZoro-spark)
 - Charita B (charitab-builds)
 - Saket Rahul Bakshi (kanhanimbus)
 - Shreyas Seshan (shreyasseshan-cell)
