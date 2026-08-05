@@ -92,12 +92,19 @@ Forge_S1/
 ### Forge Game Dev Team:
 
 Systems Design Team
-- **Adithya Oscar Khan** (goldlego)
--
-
+- Adithya Oscar Khan (goldlego)
+- Aryan Acharya Bijai (alkwdlwdl)
+- Aneesh Sagar Reddy (Chimera418)
+- Anish Koduganti (Anish0702)
+- Krishna Karthik Pathri (ddarkns)
+- Atharv Babu (MrValmeeki)
+- Praneeth Singh (chpraneeth994)
+ 
 Arts Team
-- **Saket Rahul Bakshi** (kanhanimbus)
-- 
+- Vishal Manikanta (OrewaZoro-spark)
+- Charita B (charitab-builds)
+- Saket Rahul Bakshi (kanhanimbus)
+- Shreyas Seshan (shreyasseshan-cell)
 
 - Custom Dragon Sprites & User Interface Elements by arts team
 ### Externally sourced assets:
