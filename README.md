@@ -89,17 +89,25 @@ Forge_S1/
 >     
 > - **Hitboxes:** The project separates visual attacks from physics using a dedicated `HitBox.gd` system to detect collisions with enemies like the Scarecrow (`dummy.gd`).
 >     
+### Forge Game Dev Team:
 
-## Credits & Assets
+Systems Design Team
+- **Adithya Oscar Khan** (goldlego)
+-
 
-- **Forge Game Dev Team:** (10-person orientation showcase team) - Custom Dragon Sprites & User Interface Elements
-    
+Arts Team
+- **Saket Rahul Bakshi** (kanhanimbus)
+- 
+
+- Custom Dragon Sprites & User Interface Elements by arts team
+### Externally sourced assets:
+
 - **Dungeon Environment:** _Dungeon Gathering_ by SnowHex
-    
+
 - **Character Sprites:** _HD 8-Directional top-down character pack 1_ by SmallScaleInt
-    
+
 - **Scarecrow Dummy:** _Scarecrow 2D Pixel art Mob_ by Lukeiz
-    
+
 - **Input Prompts:** _Input Prompts Pixel 16x16_ by Kenney
 
 - **Music:** _8 - BIT Fantasy & Adventure Music Pack_ by xDeviruchi
