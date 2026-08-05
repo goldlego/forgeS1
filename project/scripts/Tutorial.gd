@@ -10,26 +10,26 @@ var tutorial_current_state = TutorialState
 ### step 1. make a function in the script
 func spawn_fireball(speed : float, damage : int, color : Color) -> void:
 	### 1. Instantiate the class directly (no fireball scene required)
-	var fireball = Fireball.new()
+	var Tfireball = fireball.new()
 	
 	### 2. Set Spawn Position
-	fireball.global_position = shoot_point.global_position if shoot_point else global_position
+	Tfireball.global_position = shoot_point.global_position if shoot_point else global_position
 		
 	### 3. Set Direction (Aiming at mouse in this example)
-	fireball.direction = global_position.direction_to(get_global_mouse_position())
+	Tfireball.direction = global_position.direction_to(get_global_mouse_position())
 	
 	### 4. Assign Shooter (Prevents instant self-destruction)
-	fireball.shooter = self
+	Tfireball.shooter = self
 	
 	### --- OPTIONAL: Tweak stats via code ---
 	### Since you aren't using an Inspector scene, you can override any of 
 	### the fireball's @export variables right here before adding it to the tree:
-	fireball.speed = speed
-	fireball.damage = damage
-	fireball.spell_color = color
+	Tfireball.speed = speed
+	Tfireball.damage = damage
+	Tfireball.spell_color = color
 	
 	### 5. Spawn it into the world
-	get_tree().current_scene.add_child(fireball)
+	get_tree().current_scene.add_child(Tfireball)
 
 #paths to each button sprite
 const img_joystick = "[img=16x16]res://assets/kenney_input-prompts-pixel/Tiles/left joystick.png[/img]"

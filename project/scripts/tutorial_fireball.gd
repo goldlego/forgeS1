@@ -235,6 +235,20 @@ func _ready() -> void:
 	lifetime_timer.start()
 
 # --- Tutorial Specific Method ---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 func launch(start_pos: Vector2, target: Node2D, defense_type: String) -> void:
 	is_tutorial_mode = true
 	global_position = start_pos
@@ -281,13 +295,13 @@ func _on_area_entered(area: Area2D) -> void:
 	if has_exploded: return
 	if area is Fireball: return 
 	if shooter != null and (area == shooter or area.get_parent() == shooter): return
-	
 	if is_tutorial_mode:
 		if area.is_in_group("player") or area.name.to_lower() == "player":
 			_check_defense_success(area)
-		elif area.is_in_group("environment") or area.name.to_lower().contains("wall"):
+		else:
+			# Catch-all: If it hits anything else, the fireball missed the player
 			_handle_miss_or_dodge()
-			
+            
 	_damage_target(area)
 	explode()
 
@@ -299,9 +313,10 @@ func _on_body_entered(body: Node2D) -> void:
 	if is_tutorial_mode:
 		if body.is_in_group("player") or body.name.to_lower() == "player":
 			_check_defense_success(body)
-		elif body.is_in_group("environment") or body.name.to_lower().contains("wall"):
+		else:
+			# Catch-all: If it hits a TileMap, StaticBody, etc., it missed the player
 			_handle_miss_or_dodge()
-			
+            
 	_damage_target(body)
 	explode()
 
